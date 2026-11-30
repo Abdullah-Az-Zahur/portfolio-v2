@@ -51,7 +51,7 @@ export default function SnakeBoard({
     <div
       role="region"
       aria-label="Snake game board"
-      className="relative mx-auto aspect-[0.62] w-full max-w-36 overflow-hidden rounded-lg border border-black/25 bg-[#071b2b] p-2.5 shadow-inner shadow-black/30 md:max-w-44"
+      className="relative mx-auto aspect-[0.62] w-full max-w-[clamp(3.5rem,calc(60dvh-14.5rem),12rem)] overflow-hidden rounded-lg border border-black/25 bg-[#071b2b] p-2 shadow-inner shadow-black/30 md:max-w-44"
     >
       <div
         aria-hidden="true"
