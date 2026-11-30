@@ -2,19 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 import { TbSlashes } from "react-icons/tb";
-
-export type Project = {
-  id: number;
-  name: string;
-  liveLink: string;
-  repoLink: string;
-  image: string;
-  description: string;
-  skills: string[];
-};
+import type { PublicProject } from "@/shared/types/project";
 
 interface ProjectCardProps {
-  project: Project;
+  project: PublicProject;
 }
 
 const ProjectCard = ({ project }: ProjectCardProps) => {
@@ -31,7 +22,7 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
         </span>
         <TbSlashes className="text-[#607b96]" aria-hidden="true" />
         <span className="text-[#607b96] light:text-[#475569]">
-          {project?.name}
+          {project.name}
         </span>
       </h2>
 

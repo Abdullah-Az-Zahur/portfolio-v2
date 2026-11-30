@@ -6,7 +6,7 @@ const loadPublicProjects = unstable_cache(
   async () => {
     await connectToDatabase();
     const projects = await Project.find()
-      .sort({ order: 1, createdAt: 1 })
+      .sort({ order: 1, createdAt: 1, _id: 1 })
       .lean();
 
     return projects.map((project, index) => ({

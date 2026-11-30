@@ -104,7 +104,7 @@ The portfolio includes a growing collection of projects spanning beginner to adv
 - **[Auth.js / NextAuth](https://authjs.dev/)** — Credentials-based admin authentication
 - **[Mongoose](https://mongoosejs.com/)** — MongoDB connection, models, and CRUD operations
 - **[Cloudinary](https://cloudinary.com/)** — Server-side project image uploads
-- **[Nodemailer 8.0.5](https://nodemailer.com)** — Email sending via SMTP
+- **[Nodemailer 10.6.2](https://nodemailer.com)** — Email sending via SMTP
 
 ### Theme & UI
 
@@ -142,7 +142,6 @@ portfolio-v2/                                                            # Proje
 ├── next.config.ts                                                 # Next.js configuration
 ├── package.json                                                   # Scripts and dependencies
 ├── postcss.config.mjs                                             # PostCSS configuration
-├── tailwind.config.ts                                             # Tailwind configuration
 ├── tsconfig.json                                                  # TypeScript configuration
 └── README.md                                                      # Project documentation
 ```
@@ -163,7 +162,7 @@ Explore the dynamic project catalog, About page, and contact form directly on th
 
 ### Prerequisites (For Local Development)
 
-- **Node.js** 18.17+ or 20+
+- **Node.js** 20.9.0 or newer (required by Next.js 16)
 - **npm**, **yarn**, **pnpm**, or **bun** package manager
 
 ### Installation

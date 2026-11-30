@@ -7,7 +7,7 @@ import { addTab, removeTab } from "@/store/features/tabs/tabsSlice";
 import { toggleSkill } from "@/store/features/projects/projectsSlice";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { getAvailableProjectSkillOptions } from "@/shared/data/projectSkills";
-import { dropdownVariants } from "@/shared/utils/animationVariants";
+import { dropdownVariants } from "@/shared/animations/expandable";
 import SkillCheckbox from "../SkillCheckbox/SkillCheckbox";
 
 export default function ProjectSidebar() {
@@ -22,6 +22,7 @@ export default function ProjectSidebar() {
     new Set(allProjects.flatMap((project) => project.skills)),
   ).sort();
   const projectSkills = getAvailableProjectSkillOptions(availableSkills);
+  const filtersId = "project-skill-filters";
 
   function handleSkillToggle(skill: string) {
     const isSelected = selectedSkills.includes(skill);
@@ -43,22 +44,32 @@ export default function ProjectSidebar() {
 
   return (
     <>
-      <motion.div
-        className="flex cursor-pointer items-center gap-2 border-b border-(--app-border-color) py-2 pl-3 text-white hover:text-[#3b82f6] light:border-[#7a8fa5] light:text-[#172337] light:hover:text-[#2563a8]"
+      <motion.button
+        type="button"
+        aria-expanded={isDropdownOpen}
+        aria-controls={isDropdownOpen ? filtersId : undefined}
+        className="flex w-full cursor-pointer items-center gap-2 border-b border-(--app-border-color) py-2 pl-3 text-start text-white hover:text-[#3b82f6] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-cyan-300 light:border-[#7a8fa5] light:text-[#172337] light:hover:text-[#2563a8]"
         onClick={() => setIsDropdownOpen((open) => !open)}
         whileHover={{ x: 3 }}
         whileTap={{ scale: 0.98 }}
       >
         {isDropdownOpen ? (
-          <IoMdArrowDropdown className="text-white light:text-[#172337]" />
+          <IoMdArrowDropdown
+            aria-hidden="true"
+            className="text-white light:text-[#172337]"
+          />
         ) : (
-          <IoMdArrowDropright className="text-white light:text-[#172337]" />
+          <IoMdArrowDropright
+            aria-hidden="true"
+            className="text-white light:text-[#172337]"
+          />
         )}
         <span>Projects</span>
-      </motion.div>
+      </motion.button>
       <AnimatePresence>
         {isDropdownOpen ? (
           <motion.ul
+            id={filtersId}
             className="ml-3 mt-2 grid grid-cols-2 gap-x-2 gap-y-1 overflow-hidden md:block md:space-y-1"
             initial="closed"
             animate="open"

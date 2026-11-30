@@ -200,9 +200,7 @@ import { FaYoutube, FaTwitter, FaInstagram } from "react-icons/fa";
 // ✗ ContactSidebar.tsx       (lines 19-37)
 
 // ✅ Solution: Extract to shared/utils/animationVariants.ts
-export const dropdownVariants = {
-  /* ... */
-};
+export const dropdownVariants = {/* ... */};
 ```
 
 ### Metadata Duplication
@@ -274,7 +272,7 @@ className={`fixed w-full h-14 bg-[#011627] border-b border-gray-500 z-50
 import clsx from 'clsx';
 className={clsx(
   "fixed w-full h-14 bg-[#011627] border-b border-gray-500 z-50",
-  isHomePage && "md:bg-gradient-to-r md:from-[#06111f]/78",
+  isHomePage && "md:bg-linear-to-r md:from-[#06111f]/78",
   shouldHideFooter && "hidden"
 )}
 ```

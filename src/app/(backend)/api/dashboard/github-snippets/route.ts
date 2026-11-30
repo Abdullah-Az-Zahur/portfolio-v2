@@ -4,12 +4,18 @@ import { connectToDatabase } from "@/lib/mongodb/connect";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import {
   defaultGithubSnippets,
+  GithubSnippetConfigError,
   getGithubSnippetRawUrl,
+  getGithubSnippetSourcePaths,
   parseGithubSnippetConfigs,
 } from "@/shared/data/githubSnippets";
 import { SiteSettings } from "@/models/settings/SiteSettings";
 
 const settingsKey = "github-snippets";
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
 export async function GET() {
   const unauthorized = await requireAdmin();
@@ -20,10 +26,11 @@ export async function GET() {
     const settings = await SiteSettings.findOne({ key: settingsKey })
       .lean()
       .exec();
+    const snippets = parseGithubSnippetConfigs(
+      settings?.githubSnippets ?? defaultGithubSnippets,
+    );
 
-    return NextResponse.json({
-      snippets: settings?.githubSnippets ?? defaultGithubSnippets,
-    });
+    return NextResponse.json({ snippets });
   } catch (error) {
     console.error("Failed to load GitHub snippets settings", error);
     return NextResponse.json(
@@ -38,16 +45,31 @@ export async function PUT(request: Request) {
   if (unauthorized) return unauthorized;
 
   try {
-    const body = (await request.json()) as { snippets?: unknown };
+    const body: unknown = await request.json();
+    if (!isRecord(body)) {
+      return NextResponse.json(
+        { message: "Provide a valid snippet settings object." },
+        { status: 400 },
+      );
+    }
+
     const snippets = parseGithubSnippetConfigs(body.snippets);
     const unavailablePaths = await Promise.all(
       snippets.map(async (snippet) => {
-        const response = await fetch(getGithubSnippetRawUrl(snippet.path), {
-          method: "HEAD",
-          headers: { "User-Agent": "portfolio-v2" },
-          cache: "no-store",
-        });
-        return response.ok ? null : snippet.path;
+        for (const sourcePath of getGithubSnippetSourcePaths(snippet.path)) {
+          const response = await fetch(getGithubSnippetRawUrl(sourcePath), {
+            method: "HEAD",
+            headers: { "User-Agent": "portfolio-v2" },
+            cache: "no-store",
+          });
+          if (response.ok) return null;
+          if (response.status !== 404) {
+            throw new Error(
+              `GitHub returned ${response.status} for ${sourcePath}.`,
+            );
+          }
+        }
+        return snippet.path;
       }),
     );
     const missingPaths = unavailablePaths.filter(
@@ -80,10 +102,7 @@ export async function PUT(request: Request) {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Invalid request.";
     const isInvalidInput =
-      error instanceof SyntaxError ||
-      message.includes("Snippet") ||
-      message.includes("Snippets") ||
-      message.includes("Source path");
+      error instanceof SyntaxError || error instanceof GithubSnippetConfigError;
 
     if (!isInvalidInput) {
       console.error("Failed to save GitHub snippets settings", error);

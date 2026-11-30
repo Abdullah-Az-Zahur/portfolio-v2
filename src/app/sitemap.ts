@@ -1,22 +1,28 @@
 import { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const baseUrl = "https://abdullahzahur.vercel.app";
+
   return [
     {
-      url: "https://abdullahzahur.vercel.app/",
-      lastModified: new Date(),
+      url: baseUrl,
+      changeFrequency: "weekly",
+      priority: 1,
     },
     {
-      url: "https://abdullahzahur.vercel.app/project",
-      lastModified: new Date(),
+      url: `${baseUrl}/project`,
+      changeFrequency: "weekly",
+      priority: 0.9,
     },
     {
-      url: "https://abdullahzahur.vercel.app/about",
-      lastModified: new Date(),
+      url: `${baseUrl}/about`,
+      changeFrequency: "monthly",
+      priority: 0.8,
     },
     {
-      url: "https://abdullahzahur.vercel.app/contact",
-      lastModified: new Date(),
+      url: `${baseUrl}/contact`,
+      changeFrequency: "yearly",
+      priority: 0.7,
     },
   ];
 }

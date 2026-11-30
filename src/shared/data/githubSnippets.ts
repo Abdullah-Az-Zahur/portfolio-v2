@@ -7,11 +7,30 @@ export type GithubSnippetConfig = {
   order: number;
 };
 
+export class GithubSnippetConfigError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "GithubSnippetConfigError";
+  }
+}
+
 export const GITHUB_REPOSITORY = "Abdullah-Az-Zahur/portfolio-v2";
 export const GITHUB_BRANCH = "main";
 
+const githubSnippetPathAliases: Record<string, string> = {
+  "src/shared/data/projectSkills.ts":
+    "src/shared/data/projectSkills/options.ts",
+  "src/shared/data/projectSkills/options.ts":
+    "src/shared/data/projectSkills.ts",
+};
+
 function encodeSnippetPath(path: string) {
   return path.split("/").map(encodeURIComponent).join("/");
+}
+
+export function getGithubSnippetSourcePaths(path: string) {
+  const alias = githubSnippetPathAliases[path];
+  return alias ? [path, alias] : [path];
 }
 
 export function getGithubSnippetRawUrl(path: string) {
@@ -46,7 +65,7 @@ export const defaultGithubSnippets: GithubSnippetConfig[] = [
     title: "Alias-aware project skill matching",
     description:
       "Normalizes technology names and matches aliases so filters work consistently across different spellings and labels.",
-    path: "src/shared/data/projectSkills.ts",
+    path: "src/shared/data/projectSkills/options.ts",
     isActive: true,
     order: 2,
   },
@@ -70,22 +89,30 @@ export function getGithubSnippetLanguage(path: string) {
   return languageByExtension[extension] ?? null;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 export function parseGithubSnippetConfigs(
   value: unknown,
 ): GithubSnippetConfig[] {
-  if (!Array.isArray(value)) throw new Error("Snippets must be an array.");
+  if (!Array.isArray(value)) {
+    throw new GithubSnippetConfigError("Snippets must be an array.");
+  }
   if (value.length > 12)
-    throw new Error("A maximum of 12 snippets is allowed.");
+    throw new GithubSnippetConfigError("A maximum of 12 snippets is allowed.");
 
   const ids = new Set<string>();
   const paths = new Set<string>();
 
   return value.map((item, index) => {
-    if (!item || typeof item !== "object") {
-      throw new Error(`Snippet ${index + 1} must be an object.`);
+    if (!isRecord(item)) {
+      throw new GithubSnippetConfigError(
+        `Snippet ${index + 1} must be an object.`,
+      );
     }
 
-    const snippet = item as Record<string, unknown>;
+    const snippet = item;
     const id = typeof snippet.id === "string" ? snippet.id.trim() : "";
     const title = typeof snippet.title === "string" ? snippet.title.trim() : "";
     const description =
@@ -106,32 +133,42 @@ export function parseGithubSnippetConfigs(
       typeof snippet.order === "number" ? snippet.order : Number.NaN;
 
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) || id.length > 80) {
-      throw new Error(`Snippet ${index + 1} has an invalid id.`);
+      throw new GithubSnippetConfigError(
+        `Snippet ${index + 1} has an invalid id.`,
+      );
     }
     if (ids.has(id)) {
-      throw new Error(`Snippet id "${id}" is duplicated.`);
+      throw new GithubSnippetConfigError(`Snippet id "${id}" is duplicated.`);
     }
     if (!title || title.length > 120) {
-      throw new Error(
+      throw new GithubSnippetConfigError(
         `Snippet ${index + 1} needs a title under 120 characters.`,
       );
     }
     if (description.length > 500) {
-      throw new Error(`Snippet "${title}" description is too long.`);
+      throw new GithubSnippetConfigError(
+        `Snippet "${title}" description is too long.`,
+      );
     }
     if (!isSafePath || !getGithubSnippetLanguage(path)) {
-      throw new Error(
+      throw new GithubSnippetConfigError(
         `Snippet "${title}" must use a supported source file path under src/.`,
       );
     }
     if (paths.has(path)) {
-      throw new Error(`Source path "${path}" is duplicated.`);
+      throw new GithubSnippetConfigError(
+        `Source path "${path}" is duplicated.`,
+      );
     }
     if (typeof snippet.isActive !== "boolean") {
-      throw new Error(`Snippet "${title}" needs an active/inactive setting.`);
+      throw new GithubSnippetConfigError(
+        `Snippet "${title}" needs an active/inactive setting.`,
+      );
     }
     if (!Number.isInteger(order) || order < 0) {
-      throw new Error(`Snippet "${title}" has an invalid display order.`);
+      throw new GithubSnippetConfigError(
+        `Snippet "${title}" has an invalid display order.`,
+      );
     }
 
     ids.add(id);

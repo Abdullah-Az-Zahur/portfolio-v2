@@ -2,37 +2,72 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { FiSave } from "react-icons/fi";
+import {
+  parseEditableSiteLinks,
+  type EditableSiteLinks,
+} from "@/shared/data/siteLinks";
+import SiteLinkFields from "./_components/SiteLinkFields";
 
-const fields = [
-  ["github", "GitHub URL"],
-  ["linkedin", "LinkedIn URL"],
-  ["facebook", "Facebook URL"],
-  ["youtube", "YouTube URL"],
-  ["twitter", "X/Twitter URL"],
-  ["instagram", "Instagram URL"],
-  ["resume", "Resume URL"],
-  ["cv", "CV URL"],
-  ["email", "Contact email"],
-  ["phone", "Contact phone"],
-] as const;
+function getResponseMessage(value: unknown, fallback: string) {
+  if (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    "message" in value &&
+    typeof value.message === "string"
+  ) {
+    return value.message;
+  }
+  return fallback;
+}
+
+function getErrorMessage(error: unknown, fallback: string) {
+  return error instanceof Error ? error.message : fallback;
+}
 
 export default function SiteLinksForm() {
-  const [values, setValues] = useState<Record<string, string>>({});
+  const [values, setValues] = useState<EditableSiteLinks | null>(null);
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    void fetch("/api/dashboard/settings/site-links")
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.message);
-        setValues(data);
-      })
-      .catch((error: Error) => setMessage(error.message));
+    const controller = new AbortController();
+
+    async function loadSettings() {
+      try {
+        const response = await fetch("/api/dashboard/settings/site-links", {
+          signal: controller.signal,
+        });
+        const data: unknown = await response.json();
+        if (!response.ok) {
+          throw new Error(
+            getResponseMessage(data, "Unable to load site settings."),
+          );
+        }
+
+        const links = parseEditableSiteLinks(data);
+        if (!links) {
+          throw new Error("The server returned invalid site settings.");
+        }
+        setValues(links);
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setMessage(getErrorMessage(error, "Unable to load site settings."));
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+
+    void loadSettings();
+    return () => controller.abort();
   }, []);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!values) return;
+
     setSaving(true);
     setMessage("");
     try {
@@ -41,22 +76,34 @@ export default function SiteLinksForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message);
-      setValues(data);
+      const data: unknown = await response.json();
+      if (!response.ok) {
+        throw new Error(
+          getResponseMessage(data, "Unable to save site settings."),
+        );
+      }
+
+      const savedLinks = parseEditableSiteLinks(data);
+      if (!savedLinks) {
+        throw new Error("The server returned invalid site settings.");
+      }
+      setValues(savedLinks);
       setMessage("Site links updated successfully.");
     } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : "Unable to save settings.",
-      );
+      setMessage(getErrorMessage(error, "Unable to save settings."));
     } finally {
       setSaving(false);
     }
   }
 
+  function updateField(key: keyof EditableSiteLinks, value: string) {
+    setValues((current) => (current ? { ...current, [key]: value } : current));
+  }
+
   return (
     <form
       onSubmit={save}
+      aria-busy={loading || saving}
       className="rounded-3xl border border-white/10 bg-white/5 p-6"
     >
       <div className="mb-6">
@@ -71,36 +118,30 @@ export default function SiteLinksForm() {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {fields.map(([key, label]) => (
-          <label key={key} className="space-y-2 text-sm text-slate-300">
-            <span>{label}</span>
-            <input
-              type={key === "email" ? "email" : "text"}
-              value={values[key] ?? ""}
-              onChange={(event) =>
-                setValues((current) => ({
-                  ...current,
-                  [key]: event.target.value,
-                }))
-              }
-              required
-              className="w-full rounded-xl border border-white/10 bg-[#0b1728] px-4 py-3 text-white outline-none transition focus:border-cyan-400/60"
-            />
-          </label>
-        ))}
-      </div>
+      <SiteLinkFields
+        values={values}
+        disabled={loading || saving || !values}
+        onChange={updateField}
+      />
 
       <div className="mt-6 flex items-center gap-4">
         <button
           type="submit"
-          disabled={saving}
+          disabled={loading || saving || !values}
           className="inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-4 py-3 text-sm font-medium text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <FiSave />
-          {saving ? "Saving..." : "Save changes"}
+          <FiSave aria-hidden="true" />
+          {loading ? "Loading..." : saving ? "Saving..." : "Save changes"}
         </button>
-        {message && <p className="text-sm text-slate-300">{message}</p>}
+        {message && (
+          <p
+            role="status"
+            aria-live="polite"
+            className="text-sm text-slate-300"
+          >
+            {message}
+          </p>
+        )}
       </div>
     </form>
   );

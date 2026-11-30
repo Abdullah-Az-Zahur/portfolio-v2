@@ -4,10 +4,30 @@ import {
   defaultGithubSnippets,
   getGithubSnippetLanguage,
   getGithubSnippetRawUrl,
+  getGithubSnippetSourcePaths,
   getGithubSnippetSourceUrl,
+  parseGithubSnippetConfigs,
   type GithubSnippetConfig,
 } from "@/shared/data/githubSnippets";
 import { SiteSettings } from "@/models/settings/SiteSettings";
+
+async function fetchSnippetSource(path: string) {
+  for (const sourcePath of getGithubSnippetSourcePaths(path)) {
+    const response = await fetch(getGithubSnippetRawUrl(sourcePath), {
+      headers: { "User-Agent": "portfolio-v2" },
+      next: { revalidate: 300, tags: ["github-snippets"] },
+    });
+
+    if (response.ok) {
+      return { path: sourcePath, code: await response.text() };
+    }
+    if (response.status !== 404) {
+      throw new Error(`GitHub returned ${response.status} for ${sourcePath}.`);
+    }
+  }
+
+  throw new Error(`GitHub could not find a source file for ${path}.`);
+}
 
 export async function GET() {
   try {
@@ -15,30 +35,22 @@ export async function GET() {
     const settings = await SiteSettings.findOne({ key: "github-snippets" })
       .lean<{ githubSnippets?: GithubSnippetConfig[] }>()
       .exec();
-    const configuredSnippets =
-      settings?.githubSnippets ?? defaultGithubSnippets;
+    const configuredSnippets = parseGithubSnippetConfigs(
+      settings?.githubSnippets ?? defaultGithubSnippets,
+    );
     const activeSnippets = configuredSnippets
       .filter((snippet) => snippet.isActive)
       .sort((first, second) => first.order - second.order);
 
     const snippets = await Promise.all(
       activeSnippets.map(async (snippet) => {
-        const response = await fetch(getGithubSnippetRawUrl(snippet.path), {
-          headers: { "User-Agent": "portfolio-v2" },
-          next: { revalidate: 300, tags: ["github-snippets"] },
-        });
-
-        if (!response.ok) {
-          throw new Error(
-            `GitHub returned ${response.status} for ${snippet.path}.`,
-          );
-        }
-
+        const source = await fetchSnippetSource(snippet.path);
         return {
           ...snippet,
-          language: getGithubSnippetLanguage(snippet.path),
-          url: getGithubSnippetSourceUrl(snippet.path),
-          code: (await response.text()).slice(0, 12000),
+          path: source.path,
+          language: getGithubSnippetLanguage(source.path),
+          url: getGithubSnippetSourceUrl(source.path),
+          code: source.code.slice(0, 12000),
         };
       }),
     );

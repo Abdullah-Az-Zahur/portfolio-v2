@@ -3,6 +3,10 @@
 import { useMemo } from "react";
 import { useAppSelector } from "@/store/hooks";
 import CommentText from "@/shared/ui/CommentText/CommentText";
+import {
+  getGoogleDrivePreviewUrl,
+  isSafeResourceUrl,
+} from "@/shared/utils/resourceUrl";
 import GithubCodeShowcase from "./GithubCodeShowcase";
 
 type AboutClientProps = {
@@ -23,13 +27,19 @@ const AboutClient = ({
     const content =
       initialContent?.[key] ?? initialContent?.[DEFAULT_KEY] ?? "";
     const resUrl = initialResources?.[key];
-    const prevUrl = resUrl?.replace(/\/view(?:\?.*)?$/, "/preview");
+    const trimmedResourceUrl = resUrl?.trim();
+    const safeResourceUrl =
+      trimmedResourceUrl && isSafeResourceUrl(trimmedResourceUrl)
+        ? trimmedResourceUrl
+        : undefined;
 
     return {
       activeKey: key,
       activeContent: content,
-      resourceUrl: resUrl,
-      previewUrl: prevUrl,
+      resourceUrl: safeResourceUrl,
+      previewUrl: safeResourceUrl
+        ? getGoogleDrivePreviewUrl(safeResourceUrl)
+        : null,
     };
   }, [activeTab, initialContent, initialResources]);
 

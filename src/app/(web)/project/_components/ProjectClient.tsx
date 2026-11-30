@@ -5,13 +5,18 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   fetchPublicProjects,
   resetFilters,
+  selectFilteredProjects,
 } from "@/store/features/projects/projectsSlice";
 import ProjectCard from "./ProjectCard/ProjectCard";
 
 const ProjectClient = () => {
   const dispatch = useAppDispatch();
-  const { allProjects, filteredProjects, selectedSkills, status, error } =
-    useAppSelector((state) => state.projects);
+  const { allProjects, selectedSkills, status, error } = useAppSelector(
+    (state) => state.projects,
+  );
+  const filteredProjects = useAppSelector((state) =>
+    selectFilteredProjects(state.projects),
+  );
   const [hasCachedProjects] = useState(() => status === "succeeded");
   const [visibleCount, setVisibleCount] = useState(() =>
     hasCachedProjects ? allProjects.length : 1,

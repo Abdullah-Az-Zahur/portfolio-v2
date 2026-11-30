@@ -30,7 +30,7 @@ import {
 } from "react-icons/si";
 import type { IconType } from "react-icons";
 
-type ProjectSkillDefinition = {
+export type ProjectSkillDefinition = {
   label: string;
   aliases: string[];
   icon: IconType;
@@ -219,44 +219,3 @@ export const projectSkillDefinitions: ProjectSkillDefinition[] = [
     color: "text-pink-500",
   },
 ];
-
-const normalizeSkill = (skill: string) =>
-  skill.toLowerCase().replace(/[^a-z0-9]/g, "");
-
-export function getProjectSkillOptions(availableSkills: string[]) {
-  return projectSkillDefinitions.map((definition) => {
-    const value = availableSkills.find((skill) =>
-      definition.aliases.some(
-        (alias) => normalizeSkill(alias) === normalizeSkill(skill),
-      ),
-    );
-
-    return { ...definition, value: value ?? definition.label };
-  });
-}
-
-export function getAvailableProjectSkillOptions(availableSkills: string[]) {
-  return projectSkillDefinitions.flatMap((definition) => {
-    const value = availableSkills.find((skill) =>
-      definition.aliases.some(
-        (alias) => normalizeSkill(alias) === normalizeSkill(skill),
-      ),
-    );
-
-    return value ? [{ ...definition, value }] : [];
-  });
-}
-
-export function projectHasSkill(
-  projectSkills: string[],
-  selectedSkill: string,
-) {
-  const definition = projectSkillDefinitions.find(
-    (item) => item.label === selectedSkill,
-  );
-  return projectSkills.some((skill) =>
-    (definition?.aliases ?? [selectedSkill]).some(
-      (alias) => normalizeSkill(alias) === normalizeSkill(skill),
-    ),
-  );
-}

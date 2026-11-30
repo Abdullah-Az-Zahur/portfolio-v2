@@ -1,7 +1,7 @@
 "use client";
 
 import type { GameStatus, Position } from "./gameTypes";
-import { GRID_COLUMNS, GRID_ROWS } from "./useSnakeGame";
+import { GRID_COLUMNS, GRID_ROWS } from "./gameLogic";
 
 type SnakeBoardProps = {
   snake: Position[];
@@ -51,11 +51,11 @@ export default function SnakeBoard({
     <div
       role="region"
       aria-label="Snake game board"
-      className="relative mx-auto aspect-[0.62] w-full max-w-[clamp(3.5rem,calc(60dvh-14.5rem),12rem)] overflow-hidden rounded-lg border border-black/25 bg-[#071b2b] p-2 shadow-inner shadow-black/30 md:max-w-44"
+      className="relative mx-auto aspect-[0.62] w-full max-w-[clamp(3.5rem,calc(60dvh-14.5rem),12rem)] overflow-hidden rounded-lg border border-black/25 bg-[#071b2b] p-2 shadow-inner shadow-black/30 md:max-w-44 light:border-slate-400 light:bg-[#f8fafc] light:shadow-slate-400/30"
     >
       <div
         aria-hidden="true"
-        className="grid h-full w-full grid-cols-10 grid-rows-[repeat(16,minmax(0,1fr))] gap-0.5"
+        className="grid h-full w-full grid-cols-10 grid-rows-16 gap-0.5"
       >
         {Array.from({ length: GRID_COLUMNS * GRID_ROWS }, (_, index) => {
           const position = {
@@ -75,9 +75,9 @@ export default function SnakeBoard({
                 isFood
                   ? "rounded-full bg-emerald-300 shadow-[0_0_9px_rgba(110,231,183,0.85)]"
                   : snakeIndex === 0
-                    ? "rounded-[2px] bg-emerald-300 shadow-[0_0_7px_rgba(110,231,183,0.75)]"
+                    ? "rounded-xs bg-emerald-300 shadow-[0_0_7px_rgba(110,231,183,0.75)]"
                     : snakeIndex > 0
-                      ? "rounded-[2px] bg-emerald-400/90"
+                      ? "rounded-xs bg-emerald-400/90"
                       : ""
               }
             />
@@ -92,10 +92,10 @@ export default function SnakeBoard({
       )}
 
       {status !== "playing" && (
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#061422] via-[#061422]/95 to-transparent pt-8 text-center">
+        <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-[#061422] via-[#061422]/95 to-transparent pt-8 text-center light:from-white light:via-white/95">
           <p
             aria-live="polite"
-            className="border-y border-black/20 bg-[#061422]/90 px-2 py-1.5 font-mono text-sm tracking-wide text-emerald-300 sm:text-base"
+            className="border-y border-black/20 bg-[#061422]/90 px-2 py-1.5 font-mono text-sm tracking-wide text-emerald-300 sm:text-base light:border-slate-300 light:bg-white/90 light:text-teal-700"
           >
             {statusLabel(status)}
           </p>
@@ -103,7 +103,7 @@ export default function SnakeBoard({
             <button
               type="button"
               onClick={onStart}
-              className="my-2 rounded px-3 py-1 font-mono text-xs text-slate-200 underline decoration-slate-500 underline-offset-4 transition hover:text-emerald-200"
+              className="my-2 rounded px-3 py-1 font-mono text-xs text-slate-200 underline decoration-slate-500 underline-offset-4 transition hover:text-emerald-200 light:text-slate-700 light:decoration-slate-400 light:hover:text-teal-700"
             >
               {buttonLabel}
             </button>

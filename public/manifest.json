@@ -1,7 +1,7 @@
 {
   "name": "Md. Abdullah Az-Zahur Portfolio",
   "short_name": "Abdullah Portfolio",
-  "description": "Personal portfolio website of Md. Abdullah Az-Zahur, built with Next.js, React, TypeScript, Redux Toolkit, and Framer Motion.",
+  "description": "Software engineer portfolio featuring MERN stack projects, AI/ML research interests, and professional experience.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

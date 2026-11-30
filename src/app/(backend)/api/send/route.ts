@@ -1,68 +1,82 @@
 // app/(backend)/api/send/route.ts
 import { NextResponse } from "next/server";
-import nodemailer from "nodemailer";
+import { consumeRateLimit } from "@/lib/rate-limit/rateLimit";
+import { contactRateLimitPolicy } from "@/lib/rate-limit/policies";
+import {
+  ContactFormRequestError,
+  isContactJsonRequest,
+  parseContactForm,
+} from "@/lib/contact/contactForm";
+import { sendContactEmail } from "@/lib/contact/sendContactEmail";
+import type { ContactFormData } from "@/lib/contact/contactForm";
 
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => null);
-  const name = typeof body?.name === "string" ? body.name.trim() : "";
-  const email = typeof body?.email === "string" ? body.email.trim() : "";
-  const message = typeof body?.message === "string" ? body.message.trim() : "";
-
-  if (!name || !email || !message) {
+  if (!isContactJsonRequest(request)) {
     return NextResponse.json(
-      { success: false, message: "Name, email, and message are required." },
-      { status: 400 },
+      { success: false, message: "Send contact form data as JSON." },
+      { status: 415 },
     );
   }
 
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+  const emailUser = process.env.EMAIL_USER;
+  const emailPass = process.env.EMAIL_PASS;
+  if (!emailUser || !emailPass) {
     return NextResponse.json(
       { success: false, message: "Email service is not configured." },
       { status: 503 },
     );
   }
 
-  const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS,
-    },
-  });
+  try {
+    const rateLimit = await consumeRateLimit(request, contactRateLimitPolicy);
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Too many messages. Please try again later.",
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
+        },
+      );
+    }
+  } catch (error) {
+    console.error("Failed to enforce contact form rate limit", error);
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Contact service is temporarily unavailable.",
+      },
+      { status: 503 },
+    );
+  }
 
-  const mailOptions = {
-    from: process.env.EMAIL_USER,
-    to: process.env.EMAIL_USER,
-    replyTo: email,
-    subject: `New message from ${name}`,
-    text: message,
-    html: `
-      <h3>New Contact Form Submission</h3>
-      <p><strong>Name:</strong> ${escapeHtml(name)}</p>
-      <p><strong>Email:</strong> ${escapeHtml(email)}</p>
-      <p><strong>Message:</strong> ${escapeHtml(message)}</p>
-    `,
-  };
+  let contactForm: ContactFormData;
+  try {
+    contactForm = await parseContactForm(request);
+  } catch (error) {
+    if (error instanceof ContactFormRequestError) {
+      return NextResponse.json(
+        { success: false, message: error.message },
+        { status: error.status },
+      );
+    }
+    console.error("Failed to parse contact form request", error);
+    return NextResponse.json(
+      { success: false, message: "Unable to process contact form data." },
+      { status: 500 },
+    );
+  }
 
   try {
-    await transporter.sendMail(mailOptions);
+    await sendContactEmail(contactForm, emailUser, emailPass);
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error(error);
-    return NextResponse.json({ success: false }, { status: 500 });
+    console.error("Failed to send contact form email", error);
+    return NextResponse.json(
+      { success: false, message: "Unable to send your message." },
+      { status: 500 },
+    );
   }
-}
-
-function escapeHtml(value: string) {
-  return value.replace(
-    /[&<>'"]/g,
-    (character) =>
-      ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        "'": "&#39;",
-        '"': "&quot;",
-      })[character] ?? character,
-  );
 }
