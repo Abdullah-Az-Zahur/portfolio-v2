@@ -6,7 +6,7 @@ type FoodCounterProps = {
 
 export default function FoodCounter({ remaining }: FoodCounterProps) {
   return (
-    <div className="mt-5">
+    <div className="mt-0 md:mt-5">
       <p className="font-mono text-[11px] leading-5 text-slate-100 sm:text-xs">
         {"// food left"}
       </p>
