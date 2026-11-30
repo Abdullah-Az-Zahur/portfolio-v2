@@ -4,12 +4,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ReactNode } from "react";
 import { signOut } from "next-auth/react";
-import { FiGrid, FiLogOut, FiSettings, FiUser, FiFolder } from "react-icons/fi";
+import {
+  FiCode,
+  FiGrid,
+  FiLogOut,
+  FiSettings,
+  FiUser,
+  FiFolder,
+} from "react-icons/fi";
 
 const navigationItems = [
   { label: "Dashboard", href: "/dashboard", icon: FiGrid },
   { label: "Profile", href: "/dashboard/profile", icon: FiUser },
   { label: "Projects", href: "/dashboard/projects", icon: FiFolder },
+  { label: "Code snippets", href: "/dashboard/snippets", icon: FiCode },
   { label: "Settings", href: "/dashboard/settings", icon: FiSettings },
 ];
 

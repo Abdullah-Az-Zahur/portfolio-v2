@@ -1,7 +1,7 @@
 import HomeBackgroundBlobs from "@/features/home/components/HomeBackgroundBlobs";
+import HomeInteractiveFeature from "@/features/home/components/HomeInteractiveFeature";
 import TypingAnimation from "@/shared/ui/TypingAnimation/TypingAnimation";
 import { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { FiArrowUpRight, FiGithub } from "react-icons/fi";
 import { IoIosArrowForward } from "react-icons/io";
@@ -42,53 +42,16 @@ const HomePage = async () => {
   const settings = await getPublicSiteSettings();
 
   return (
-    <main className="relative flex min-h-[calc(100svh-3.5rem)] w-full flex-col justify-center overflow-x-hidden bg-[radial-gradient(ellipse_at_18%_22%,rgba(8,145,178,0.16),transparent_48%),radial-gradient(ellipse_at_82%_72%,rgba(79,70,229,0.18),transparent_48%),#020617] pb-14 text-slate-400 transition-colors duration-200 light:bg-slate-50 light:text-slate-600 md:pb-12">
+    <main className="relative flex min-h-[calc(100svh-6.5rem)] w-full flex-col justify-center overflow-x-hidden bg-[radial-gradient(ellipse_at_18%_22%,rgba(8,145,178,0.16),transparent_48%),radial-gradient(ellipse_at_82%_72%,rgba(79,70,229,0.18),transparent_48%),#020617] pb-14 text-slate-400 transition-colors duration-200 light:bg-slate-50 light:text-slate-600 md:pb-12">
       {/* Dynamic Roaming Background Blobs */}
       <HomeBackgroundBlobs />
 
       {/* Main Container */}
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-4 px-4 py-4 sm:gap-8 sm:px-8 sm:py-8 md:grid-cols-2 md:gap-12 lg:px-12">
-        {/* Hero Portrait Section */}
-        <section
-          aria-labelledby="portrait-heading"
-          className="relative order-1 flex items-center justify-center md:order-2"
-        >
-          <h2 id="portrait-heading" className="sr-only">
-            Portrait of Md. Abdullah Az-Zahur
-          </h2>
-
-          {/* Decorative Rings */}
-          <div
-            aria-hidden="true"
-            className="absolute aspect-square w-44 -rotate-12 rounded-full border border-cyan-300/25 sm:w-72 lg:w-96 light:border-sky-500/30"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute aspect-square w-36 rotate-12 rounded-full border border-emerald-300/25 sm:w-60 lg:w-80 light:border-teal-500/30"
-          />
-
-          {/* Portrait Image */}
-          <div className="relative z-10 w-44 sm:w-72 md:w-80 lg:w-104">
-            <Image
-              src="/assets/images/My half Photo.png"
-              alt="Md. Abdullah Az-Zahur, Software Engineer"
-              width={720}
-              height={900}
-              priority
-              sizes="(max-width: 640px) 176px, (max-width: 768px) 288px, (max-width: 1024px) 320px, 416px"
-              className="h-auto w-full object-contain drop-shadow-2xl"
-            />
-          </div>
-
-          {/* Floating Status Badge */}
-          <div className="absolute bottom-4 left-4 z-20 hidden rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-1.5 font-mono text-xs text-slate-200 backdrop-blur-md md:block light:border-slate-300 light:bg-white/85 light:text-slate-700">
-            <span className="text-emerald-400 light:text-teal-700">status</span>{" "}
-            = &quot;building useful things&quot;
-          </div>
-        </section>
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 content-start items-center gap-4 px-4 py-4 sm:gap-8 sm:px-8 sm:py-8 md:grid-cols-2 md:content-center md:gap-12 lg:px-12">
+        <HomeInteractiveFeature />
 
         {/* Hero Text & CTA Section */}
-        <section className="order-2 flex w-full flex-col justify-center space-y-3 sm:space-y-5 md:order-1 lg:space-y-6">
+        <section className="order-2 flex w-full flex-col justify-center space-y-3 border-t border-slate-700/50 pt-5 sm:space-y-5 sm:pt-6 md:order-1 md:border-0 md:pt-0 lg:space-y-6 light:border-slate-200">
           <header className="space-y-1 sm:space-y-2">
             <p className="text-xs font-medium text-slate-200 sm:text-base lg:text-lg light:text-slate-800">
               Hi all. I am

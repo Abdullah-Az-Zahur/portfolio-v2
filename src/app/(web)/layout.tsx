@@ -35,7 +35,7 @@ export default function WebLayout({
         <div
           className={`flex flex-1 min-h-0 ${
             isHomePage
-              ? "h-full overflow-hidden"
+              ? "h-full overflow-y-auto md:overflow-hidden"
               : "flex-col overflow-y-auto md:flex-row md:overflow-hidden"
           }`}
         >
@@ -53,7 +53,7 @@ export default function WebLayout({
             id="main-content"
             className={`relative flex flex-1 flex-col min-w-0 ${
               isHomePage
-                ? "h-full w-full overflow-hidden"
+                ? "min-h-full w-full md:h-full md:overflow-hidden"
                 : "min-h-0 md:h-full md:overflow-y-auto"
             }`}
           >
@@ -62,7 +62,9 @@ export default function WebLayout({
             {/* Children wrapper */}
             <div
               className={`flex-1 min-w-0 ${
-                isHomePage ? "h-full overflow-hidden" : "h-auto pb-6"
+                isHomePage
+                  ? "min-h-full md:h-full md:overflow-hidden"
+                  : "h-auto pb-6"
               }`}
             >
               {children}
