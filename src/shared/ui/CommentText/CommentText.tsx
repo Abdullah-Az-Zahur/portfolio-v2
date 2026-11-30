@@ -85,7 +85,11 @@ function useResponsiveLineCapacity(
     const calculateCapacity = () => {
       const style = window.getComputedStyle(container);
       const lineNumWidth = window.innerWidth >= 768 ? 52 : 40;
-      const availableWidth = container.clientWidth - lineNumWidth;
+      const horizontalPadding =
+        Number.parseFloat(style.paddingLeft) +
+        Number.parseFloat(style.paddingRight);
+      const availableWidth =
+        container.clientWidth - horizontalPadding - lineNumWidth;
 
       if (availableWidth <= 0) return;
 

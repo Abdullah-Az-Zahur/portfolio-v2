@@ -18,6 +18,7 @@ const stats = [
 const quickLinks = [
   { label: "Edit profile", href: "/dashboard/profile" },
   { label: "Manage projects", href: "/dashboard/projects" },
+  { label: "Manage code snippets", href: "/dashboard/snippets" },
   { label: "Upload media", href: "/dashboard/media" },
   { label: "Settings", href: "/dashboard/settings" },
 ];

@@ -1,47 +1,31 @@
 import { NextResponse } from "next/server";
-
-const repository = "Abdullah-Az-Zahur/portfolio-v2";
-const branch = "main";
-
-const curatedSnippets = [
-  {
-    id: "public-project-cache",
-    title: "Cached public project loader",
-    description:
-      "Loads project data from MongoDB and caches the result with a five-minute revalidation window and a tag for on-demand invalidation.",
-    path: "src/lib/projects/getPublicProjects.ts",
-    language: "TypeScript",
-  },
-  {
-    id: "mongodb-connection",
-    title: "Reusable MongoDB connection",
-    description:
-      "Reuses a connection and in-flight connection promise across requests, then clears failed connection state so later attempts can recover.",
-    path: "src/lib/mongodb/connect.ts",
-    language: "TypeScript",
-  },
-  {
-    id: "project-skill-matching",
-    title: "Alias-aware project skill matching",
-    description:
-      "Normalizes technology names and matches aliases so filters work consistently across different spellings and labels.",
-    path: "src/shared/data/projectSkills.ts",
-    language: "TypeScript",
-  },
-] as const;
+import { connectToDatabase } from "@/lib/mongodb/connect";
+import {
+  defaultGithubSnippets,
+  getGithubSnippetLanguage,
+  getGithubSnippetRawUrl,
+  getGithubSnippetSourceUrl,
+  type GithubSnippetConfig,
+} from "@/shared/data/githubSnippets";
+import { SiteSettings } from "@/models/settings/SiteSettings";
 
 export async function GET() {
   try {
+    await connectToDatabase();
+    const settings = await SiteSettings.findOne({ key: "github-snippets" })
+      .lean<{ githubSnippets?: GithubSnippetConfig[] }>()
+      .exec();
+    const configuredSnippets =
+      settings?.githubSnippets ?? defaultGithubSnippets;
+    const activeSnippets = configuredSnippets
+      .filter((snippet) => snippet.isActive)
+      .sort((first, second) => first.order - second.order);
+
     const snippets = await Promise.all(
-      curatedSnippets.map(async (snippet) => {
-        const encodedPath = snippet.path
-          .split("/")
-          .map(encodeURIComponent)
-          .join("/");
-        const sourceUrl = `https://raw.githubusercontent.com/${repository}/${branch}/${encodedPath}`;
-        const response = await fetch(sourceUrl, {
+      activeSnippets.map(async (snippet) => {
+        const response = await fetch(getGithubSnippetRawUrl(snippet.path), {
           headers: { "User-Agent": "portfolio-v2" },
-          next: { revalidate: 300 },
+          next: { revalidate: 300, tags: ["github-snippets"] },
         });
 
         if (!response.ok) {
@@ -52,7 +36,8 @@ export async function GET() {
 
         return {
           ...snippet,
-          url: `https://github.com/${repository}/blob/${branch}/${encodedPath}`,
+          language: getGithubSnippetLanguage(snippet.path),
+          url: getGithubSnippetSourceUrl(snippet.path),
           code: (await response.text()).slice(0, 12000),
         };
       }),
