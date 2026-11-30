@@ -20,6 +20,20 @@
   --app-border-color-soft: #cbd6e3;
 }
 
+.tabbar-scroll-container::-webkit-scrollbar {
+  height: 8px;
+}
+
+.tabbar-scroll-container::-webkit-scrollbar-track {
+  background: var(--app-bg);
+}
+
+.tabbar-scroll-container::-webkit-scrollbar-thumb {
+  border: 2px solid var(--app-bg);
+  border-radius: 9999px;
+  background: var(--app-border-color);
+}
+
 /* ============================================================
    Base & Root Resets
    ============================================================ */

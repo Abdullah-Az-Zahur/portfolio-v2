@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { projectHasSkill } from "@/shared/data/projectSkills";
 
 export type Project = {
@@ -15,23 +15,62 @@ interface ProjectState {
   allProjects: Project[];
   filteredProjects: Project[];
   selectedSkills: string[];
+  status: "idle" | "loading" | "succeeded" | "failed";
+  error: string | null;
 }
 
 const initialState: ProjectState = {
   allProjects: [],
   filteredProjects: [],
   selectedSkills: [],
+  status: "idle",
+  error: null,
 };
+
+type ProjectsThunkConfig = {
+  state: { projects: ProjectState };
+  rejectValue: string;
+};
+
+export const fetchPublicProjects = createAsyncThunk<
+  Project[],
+  void,
+  ProjectsThunkConfig
+>(
+  "projects/fetchPublicProjects",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await fetch("/api/projects");
+      const data: { projects?: Project[]; message?: string } =
+        await response.json();
+
+      if (!response.ok) {
+        return rejectWithValue(data.message ?? "Unable to load projects.");
+      }
+
+      if (!Array.isArray(data.projects)) {
+        return rejectWithValue("The projects response is invalid.");
+      }
+
+      return data.projects;
+    } catch (error) {
+      return rejectWithValue(
+        error instanceof Error ? error.message : "Unable to load projects.",
+      );
+    }
+  },
+  {
+    condition: (_, { getState }) => {
+      const status = getState().projects.status;
+      return status !== "loading" && status !== "succeeded";
+    },
+  },
+);
 
 const projectsSlice = createSlice({
   name: "projects",
   initialState,
   reducers: {
-    replaceProjects: (state, action: PayloadAction<Project[]>) => {
-      state.allProjects = action.payload;
-      state.filteredProjects = action.payload;
-      state.selectedSkills = [];
-    },
     setSelectedSkills: (state, action: PayloadAction<string[]>) => {
       state.selectedSkills = action.payload;
 
@@ -91,13 +130,27 @@ const projectsSlice = createSlice({
       state.filteredProjects = state.allProjects;
     },
   },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchPublicProjects.pending, (state) => {
+        state.status = "loading";
+        state.error = null;
+      })
+      .addCase(fetchPublicProjects.fulfilled, (state, action) => {
+        state.allProjects = action.payload;
+        state.filteredProjects = action.payload;
+        state.selectedSkills = [];
+        state.status = "succeeded";
+        state.error = null;
+      })
+      .addCase(fetchPublicProjects.rejected, (state, action) => {
+        state.status = "failed";
+        state.error =
+          action.payload ?? action.error.message ?? "Unable to load projects.";
+      });
+  },
 });
 
-export const {
-  replaceProjects,
-  setSelectedSkills,
-  toggleSkill,
-  resetFilters,
-  uncheckedSkill,
-} = projectsSlice.actions;
+export const { setSelectedSkills, toggleSkill, resetFilters, uncheckedSkill } =
+  projectsSlice.actions;
 export default projectsSlice.reducer;
