@@ -29,13 +29,6 @@ const ContactForm = ({
       aria-label="Contact Form"
       className="h-full w-full p-6 md:p-12 lg:p-16"
     >
-      <header className="sr-only">
-        <h1 id="contact-heading">Contact Md. Abdullah Az-Zahur</h1>
-        <p>
-          Send a message about software engineering, web development, AI
-          research, collaboration, or a project opportunity.
-        </p>
-      </header>
       <div className="mb-4 flex flex-col">
         <label
           htmlFor="name"
@@ -49,6 +42,7 @@ const ContactForm = ({
           name="name"
           value={formData.name}
           onChange={handleChange}
+          maxLength={100}
           required
           aria-required="true"
           autoComplete="name"
@@ -69,6 +63,7 @@ const ContactForm = ({
           name="email"
           value={formData.email}
           onChange={handleChange}
+          maxLength={254}
           required
           aria-required="true"
           autoComplete="email"
@@ -89,6 +84,7 @@ const ContactForm = ({
           name="message"
           value={formData.message}
           onChange={handleChange}
+          maxLength={5000}
           required
           aria-required="true"
           className="rounded-lg border border-(--app-border-color) bg-[#011221] p-3 text-[#e5e9f0] outline-none transition duration-150 focus:border-[#43d9ad] focus:ring-1 focus:ring-[#43d9ad] light:border-[#cbd6e3] light:bg-white light:text-[#0f172a] light:focus:border-[#0e7490] light:focus:ring-[#0e7490]"

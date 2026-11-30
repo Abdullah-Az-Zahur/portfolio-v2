@@ -13,7 +13,7 @@ import {
 } from "react-icons/fa";
 import { GiSchoolBag } from "react-icons/gi";
 import { FaPersonHiking } from "react-icons/fa6";
-import { SidebarCategory } from "./aboutSidebarTypes";
+import type { SidebarCategory } from "../types";
 
 export const aboutSidebarCategories: SidebarCategory[] = [
   {

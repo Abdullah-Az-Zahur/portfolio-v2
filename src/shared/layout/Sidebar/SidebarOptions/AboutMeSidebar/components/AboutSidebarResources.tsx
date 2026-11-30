@@ -13,12 +13,12 @@ type AboutSidebarResourcesProps = {
   itemClassName?: string;
 };
 
-const AboutSidebarResources = ({
+export default function AboutSidebarResources({
   resources,
   wrapperClassName,
   linkClassName,
   itemClassName,
-}: AboutSidebarResourcesProps) => {
+}: AboutSidebarResourcesProps) {
   return (
     <div className={wrapperClassName}>
       {resources.map((resource) => (
@@ -37,6 +37,4 @@ const AboutSidebarResources = ({
       ))}
     </div>
   );
-};
-
-export default AboutSidebarResources;
+}

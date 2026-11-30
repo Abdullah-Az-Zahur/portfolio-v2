@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { isValidObjectId } from "mongoose";
 import { connectToDatabase } from "@/lib/mongodb/connect";
 import { Project } from "@/models/projects/Project";
-import { parseProjectInput } from "@/lib/projects/project";
+import { parseProjectInput, ProjectInputError } from "@/lib/projects/project";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { revalidateTag } from "next/cache";
 
@@ -15,30 +15,40 @@ async function getProjectId(context: RouteContext) {
 
 export async function GET(_request: Request, context: RouteContext) {
   const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
   const id = await getProjectId(context);
 
-  if (unauthorized) return unauthorized;
   if (!id)
     return NextResponse.json(
       { message: "Invalid project id." },
       { status: 400 },
     );
 
-  await connectToDatabase();
-  const project = await Project.findById(id).lean();
-  if (project) {
-    revalidateTag("public-projects", "max");
-    return NextResponse.json({ project });
-  }
+  try {
+    await connectToDatabase();
+    const project = await Project.findById(id).lean();
+    if (project) return NextResponse.json({ project });
 
-  return NextResponse.json({ message: "Project not found." }, { status: 404 });
+    return NextResponse.json(
+      { message: "Project not found." },
+      { status: 404 },
+    );
+  } catch (error) {
+    console.error("Failed to load project", error);
+    return NextResponse.json(
+      { message: "Unable to load project." },
+      { status: 500 },
+    );
+  }
 }
 
 export async function PATCH(request: Request, context: RouteContext) {
   const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
   const id = await getProjectId(context);
 
-  if (unauthorized) return unauthorized;
   if (!id)
     return NextResponse.json(
       { message: "Invalid project id." },
@@ -63,28 +73,49 @@ export async function PATCH(request: Request, context: RouteContext) {
       { status: 404 },
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Invalid request.";
-    return NextResponse.json({ message }, { status: 400 });
+    if (error instanceof ProjectInputError || error instanceof SyntaxError) {
+      return NextResponse.json(
+        { message: error.message || "Invalid project data." },
+        { status: 400 },
+      );
+    }
+    console.error("Failed to update project", error);
+    return NextResponse.json(
+      { message: "Unable to update project." },
+      { status: 500 },
+    );
   }
 }
 
 export async function DELETE(_request: Request, context: RouteContext) {
   const unauthorized = await requireAdmin();
+  if (unauthorized) return unauthorized;
+
   const id = await getProjectId(context);
 
-  if (unauthorized) return unauthorized;
   if (!id)
     return NextResponse.json(
       { message: "Invalid project id." },
       { status: 400 },
     );
 
-  await connectToDatabase();
-  const result = await Project.findByIdAndDelete(id);
-  if (result) {
-    revalidateTag("public-projects", "max");
-    return NextResponse.json({ deleted: true });
-  }
+  try {
+    await connectToDatabase();
+    const result = await Project.findByIdAndDelete(id);
+    if (result) {
+      revalidateTag("public-projects", "max");
+      return NextResponse.json({ deleted: true });
+    }
 
-  return NextResponse.json({ message: "Project not found." }, { status: 404 });
+    return NextResponse.json(
+      { message: "Project not found." },
+      { status: 404 },
+    );
+  } catch (error) {
+    console.error("Failed to delete project", error);
+    return NextResponse.json(
+      { message: "Unable to delete project." },
+      { status: 500 },
+    );
+  }
 }

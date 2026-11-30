@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb/connect";
 import { Project } from "@/models/projects/Project";
-import { parseProjectInput } from "@/lib/projects/project";
+import { parseProjectInput, ProjectInputError } from "@/lib/projects/project";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { revalidateTag } from "next/cache";
 
@@ -15,7 +15,7 @@ export async function GET() {
   try {
     await connectToDatabase();
     const projects = await Project.find()
-      .sort({ order: 1, createdAt: 1 })
+      .sort({ order: 1, createdAt: 1, _id: 1 })
       .lean();
 
     return NextResponse.json({ projects });
@@ -42,9 +42,16 @@ export async function POST(request: Request) {
     revalidateTag("public-projects", "max");
     return NextResponse.json({ project }, { status: 201 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Invalid request.";
-    const status =
-      message.includes("required") || message.includes("payload") ? 400 : 500;
-    return NextResponse.json({ message }, { status });
+    if (error instanceof ProjectInputError || error instanceof SyntaxError) {
+      return NextResponse.json(
+        { message: error.message || "Invalid project data." },
+        { status: 400 },
+      );
+    }
+    console.error("Failed to create project", error);
+    return NextResponse.json(
+      { message: "Unable to create project." },
+      { status: 500 },
+    );
   }
 }

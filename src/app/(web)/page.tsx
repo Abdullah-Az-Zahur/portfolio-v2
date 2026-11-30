@@ -7,31 +7,24 @@ import { FiArrowUpRight, FiGithub } from "react-icons/fi";
 import { IoIosArrowForward } from "react-icons/io";
 import { TbSlashes } from "react-icons/tb";
 import { getPublicSiteSettings } from "@/lib/site/getPublicSiteSettings";
+import { profile } from "@/shared/data/profile";
 
 const DEVELOPER_ROLES = [
   { text: "Software Engineer" },
   { text: "Front-End Developer" },
-  { text: "Back-End Developer" },
   { text: "MERN Stack Developer" },
   { text: "Full-Stack Developer" },
-  { text: "JavaScript Developer" },
-  { text: "React.js Developer" },
-  { text: "Node.js Developer" },
+  { text: "Back-End Developer" },
 ];
 
 export const metadata: Metadata = {
-  title: "Home",
-  description:
-    "Md. Abdullah Az-Zahur's home page. Discover a software engineer's Next.js portfolio showcasing MERN stack projects, front-end development skills, and contact information.",
+  title: `${profile.name} | Software Engineer`,
+  description: profile.description,
   keywords: [
-    "Md. Abdullah Az-Zahur",
-    "Home",
-    "Portfolio",
-    "Software Engineer",
-    "MERN Stack Developer",
-    "Front-End Developer",
-    "Next.js Developer",
-    "Full Stack Developer",
+    ...profile.roles,
+    "Software Engineer Portfolio",
+    "MERN Stack Portfolio",
+    "AI/ML Research",
   ],
   alternates: {
     canonical: "/",

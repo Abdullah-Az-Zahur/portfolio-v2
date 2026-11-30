@@ -1,5 +1,6 @@
 import { connectToDatabase } from "@/lib/mongodb/connect";
 import { AboutEntry } from "@/models/profile/AboutEntry";
+import { isSafeResourceUrl } from "@/shared/utils/resourceUrl";
 
 export async function getPublicAboutContent() {
   await connectToDatabase();
@@ -13,8 +14,13 @@ export async function getPublicAboutContent() {
     ),
     resources: Object.fromEntries(
       entries
-        .filter((entry) => entry.showResource && entry.resourceUrl)
-        .map((entry) => [entry.key, entry.resourceUrl as string]),
+        .filter(
+          (entry) =>
+            entry.showResource &&
+            isSafeResourceUrl(entry.resourceUrl) &&
+            Boolean(entry.resourceUrl?.trim()),
+        )
+        .map((entry) => [entry.key, entry.resourceUrl?.trim() ?? ""]),
     ),
   };
 }

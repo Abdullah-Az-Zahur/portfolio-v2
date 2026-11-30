@@ -46,6 +46,11 @@ const ContactClient = () => {
         body: JSON.stringify(formData),
       });
 
+      if (response.status === 429) {
+        setErrorMessage("Too many messages. Please try again later.");
+        return;
+      }
+
       if (response.ok) {
         setIsSuccess(true);
         setFormData({ name: "", email: "", message: "" });
@@ -67,9 +72,12 @@ const ContactClient = () => {
 
   return (
     <section
-      aria-label="Contact Section"
+      aria-labelledby="contact-heading"
       className="grid w-full min-h-[calc(100dvh-56px-48px)] grid-cols-1 md:grid-cols-2 bg-[#011627] text-[#607b96] transition-colors duration-200 light:bg-[#eef3f8] light:text-[#314158]"
     >
+      <h1 id="contact-heading" className="sr-only">
+        Contact Md. Abdullah Az-Zahur
+      </h1>
       {/* Left Column: Form / Success Message */}
       <div className="order-2 flex w-full items-center justify-center border-b border-(--app-border-color) light:border-[#cbd6e3] md:order-1 md:border-b-0 md:border-r">
         {isSuccess ? (
@@ -93,12 +101,12 @@ const ContactClient = () => {
       </div>
 
       {/* Right Column: Code Preview (Full Height & Full Width) */}
-      <div
+      <aside
         className="order-1 flex w-full items-center justify-center md:order-2"
-        aria-label="Code Preview"
+        aria-label="Code preview"
       >
         <ContactPreview formData={formData} />
-      </div>
+      </aside>
     </section>
   );
 };

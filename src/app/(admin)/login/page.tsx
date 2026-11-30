@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { signIn } from "next-auth/react";
 import { FiLock, FiMail } from "react-icons/fi";
 
 export default function DashboardLoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -16,19 +18,25 @@ export default function DashboardLoginPage() {
     setError("");
     setIsSubmitting(true);
 
-    const result = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-    });
+    try {
+      const result = await signIn("credentials", {
+        email,
+        password,
+        redirect: false,
+      });
 
-    if (result?.error) {
-      setError("Invalid email or password.");
+      if (result?.error) {
+        setError("Invalid email or password.");
+        return;
+      }
+
+      router.replace("/dashboard");
+      router.refresh();
+    } catch {
+      setError("Unable to sign in right now. Please try again.");
+    } finally {
       setIsSubmitting(false);
-      return;
     }
-
-    window.location.assign("/dashboard");
   }
 
   return (
@@ -49,10 +57,13 @@ export default function DashboardLoginPage() {
         <form className="space-y-4" onSubmit={handleSubmit}>
           <label className="block space-y-2">
             <span className="text-sm text-slate-300">Email</span>
-            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0b1728] px-4 py-3 text-slate-300">
-              <FiMail className="h-4 w-4 text-cyan-300" />
+            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0b1728] px-4 py-3 text-slate-300 focus-within:border-cyan-300 focus-within:ring-2 focus-within:ring-cyan-300/30">
+              <FiMail aria-hidden="true" className="h-4 w-4 text-cyan-300" />
               <input
                 type="email"
+                name="email"
+                autoComplete="username"
+                autoCapitalize="none"
                 placeholder="admin@example.com"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
@@ -64,10 +75,12 @@ export default function DashboardLoginPage() {
 
           <label className="block space-y-2">
             <span className="text-sm text-slate-300">Password</span>
-            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0b1728] px-4 py-3 text-slate-300">
-              <FiLock className="h-4 w-4 text-cyan-300" />
+            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0b1728] px-4 py-3 text-slate-300 focus-within:border-cyan-300 focus-within:ring-2 focus-within:ring-cyan-300/30">
+              <FiLock aria-hidden="true" className="h-4 w-4 text-cyan-300" />
               <input
                 type="password"
+                name="password"
+                autoComplete="current-password"
                 placeholder="••••••••"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
@@ -86,7 +99,8 @@ export default function DashboardLoginPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-2xl bg-cyan-400 px-4 py-3 text-sm font-medium text-slate-950 transition hover:bg-cyan-300"
+            aria-busy={isSubmitting}
+            className="w-full rounded-2xl bg-cyan-400 px-4 py-3 text-sm font-medium text-slate-950 transition hover:bg-cyan-300 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-cyan-200 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? "Signing in..." : "Continue to dashboard"}
           </button>

@@ -1,9 +1,13 @@
 import { unstable_cache } from "next/cache";
 import { connectToDatabase } from "@/lib/mongodb/connect";
 import { SiteSettings } from "@/models/settings/SiteSettings";
-import { contactDetails, siteLinks } from "@/shared/data/siteLinks";
+import {
+  contactDetails,
+  siteLinks,
+  type PublicSiteLinks,
+} from "@/shared/data/siteLinks";
 
-export type PublicSiteSettings = typeof siteLinks & typeof contactDetails;
+export type PublicSiteSettings = PublicSiteLinks;
 
 const loadSiteSettings = unstable_cache(
   async (): Promise<PublicSiteSettings> => {

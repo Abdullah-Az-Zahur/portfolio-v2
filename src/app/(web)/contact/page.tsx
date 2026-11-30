@@ -1,10 +1,10 @@
 import ContactClient from "@/app/(web)/contact/_components/ContactClient";
 import { Metadata } from "next";
+import { profile } from "@/shared/data/profile";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description:
-    "Contact Md. Abdullah Az-Zahur, a software engineer and Front-End/MERN Stack Developer, for collaboration, hiring, freelance work, or project inquiries.",
+  description: `Contact ${profile.name} for software engineering, full-stack development, AI/ML research, collaboration, or project opportunities.`,
   keywords: [
     "Contact Md. Abdullah Az-Zahur",
     "Software Engineer",
@@ -19,29 +19,27 @@ export const metadata: Metadata = {
     canonical: "/contact",
   },
   openGraph: {
-    title: "Contact | Md. Abdullah Az-Zahur",
+    title: `Contact | ${profile.name}`,
     description:
       "Contact Md. Abdullah Az-Zahur for collaboration, hiring opportunities, or freelance web development work.",
-    url: "https://abdullahzahur.vercel.app/contact",
-    siteName: "Md. Abdullah Az-Zahur Portfolio",
+    url: `${profile.website}/contact`,
+    siteName: `${profile.name} Portfolio`,
     type: "website",
     images: [
       {
-        url: "https://abdullahzahur.vercel.app/assets/images/My%20half%20Photo.png",
+        url: `${profile.website}${profile.portrait}`,
         width: 1200,
         height: 630,
-        alt: "Md. Abdullah Az-Zahur Contact Page Preview",
+        alt: `${profile.name} contact page preview`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Contact | Md. Abdullah Az-Zahur",
+    title: `Contact | ${profile.name}`,
     description:
       "Send a message to Md. Abdullah Az-Zahur using the contact form on his portfolio.",
-    images: [
-      "https://abdullahzahur.vercel.app/assets/images/My%20half%20Photo.png",
-    ],
+    images: [`${profile.website}${profile.portrait}`],
   },
 };
 

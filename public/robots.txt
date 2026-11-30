@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
 
+Disallow: /dashboard
+Disallow: /login
+Disallow: /api/
+
 Sitemap: https://abdullahzahur.vercel.app/sitemap.xml

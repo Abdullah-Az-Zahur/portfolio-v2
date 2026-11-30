@@ -1,13 +1,14 @@
 import { Metadata } from "next";
 import { getPublicAboutContent } from "@/lib/about/getPublicAboutContent";
 import AboutClient from "./_components/AboutClient";
+import { profile } from "@/shared/data/profile";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Learn more about Md. Abdullah Az-Zahur, a software engineer, including his education, skills, experience, certificates, and development journey.",
+    "Education, technical skills, software engineering experience, AI/ML research interests, certifications, and professional journey of Md. Abdullah Az-Zahur.",
   keywords: [
     "About Md. Abdullah Az-Zahur",
     "Software Engineer",
@@ -28,29 +29,27 @@ export const metadata: Metadata = {
     canonical: "/about",
   },
   openGraph: {
-    title: "About | Md. Abdullah Az-Zahur",
+    title: `About | ${profile.name}`,
     description:
       "Read about Md. Abdullah Az-Zahur's background, skills, experience, education, research, and interests as a software engineer.",
-    url: "https://abdullahzahur.vercel.app/about",
-    siteName: "Md. Abdullah Az-Zahur Portfolio",
+    url: `${profile.website}/about`,
+    siteName: `${profile.name} Portfolio`,
     type: "profile",
     images: [
       {
-        url: "https://abdullahzahur.vercel.app/assets/images/My%20half%20Photo.png",
+        url: `${profile.website}${profile.portrait}`,
         width: 1200,
         height: 630,
-        alt: "Md. Abdullah Az-Zahur Software Engineer Profile Photo",
+        alt: `${profile.name} software engineer profile photo`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "About | Md. Abdullah Az-Zahur",
+    title: `About | ${profile.name}`,
     description:
       "Learn about Md. Abdullah Az-Zahur's skills, education, research, and software engineering journey.",
-    images: [
-      "https://abdullahzahur.vercel.app/assets/images/My%20half%20Photo.png",
-    ],
+    images: [`${profile.website}${profile.portrait}`],
   },
 };
 

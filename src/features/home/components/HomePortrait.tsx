@@ -39,7 +39,7 @@ export default function HomePortrait({ onPlay }: HomePortraitProps) {
       <button
         type="button"
         onClick={onPlay}
-        className="absolute bottom-3 right-2 z-20 inline-flex items-center gap-2 rounded-lg border border-cyan-300/40 bg-slate-950/80 px-3 py-2 font-mono text-xs text-cyan-100 shadow-lg backdrop-blur transition hover:border-cyan-200 hover:bg-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 md:bottom-4 md:right-4"
+        className="absolute bottom-3 right-2 z-20 inline-flex items-center gap-2 rounded-lg border border-cyan-300/40 bg-slate-950/80 px-3 py-2 font-mono text-xs text-cyan-100 shadow-lg backdrop-blur transition hover:border-cyan-200 hover:bg-slate-900 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-cyan-300 md:bottom-4 md:right-4"
       >
         <FiPlay aria-hidden="true" className="h-3.5 w-3.5" />
         Play Snake

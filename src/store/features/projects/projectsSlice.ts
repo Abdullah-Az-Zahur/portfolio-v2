@@ -1,19 +1,15 @@
-import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
+import {
+  createAsyncThunk,
+  createSelector,
+  createSlice,
+  PayloadAction,
+} from "@reduxjs/toolkit";
 import { projectHasSkill } from "@/shared/data/projectSkills";
+import type { PublicProject } from "@/shared/types/project";
+import { fetchProjects } from "./projectsApi";
 
-export type Project = {
-  id: number;
-  name: string;
-  liveLink: string;
-  repoLink: string;
-  image: string;
-  description: string;
-  skills: string[];
-};
-
-interface ProjectState {
-  allProjects: Project[];
-  filteredProjects: Project[];
+export interface ProjectState {
+  allProjects: PublicProject[];
   selectedSkills: string[];
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;
@@ -21,11 +17,25 @@ interface ProjectState {
 
 const initialState: ProjectState = {
   allProjects: [],
-  filteredProjects: [],
   selectedSkills: [],
   status: "idle",
   error: null,
 };
+
+export const selectFilteredProjects = createSelector(
+  [
+    (state: ProjectState) => state.allProjects,
+    (state: ProjectState) => state.selectedSkills,
+  ],
+  (allProjects, selectedSkills) =>
+    selectedSkills.length === 0
+      ? allProjects
+      : allProjects.filter((project) =>
+          selectedSkills.every((skill) =>
+            projectHasSkill(project.skills, skill),
+          ),
+        ),
+);
 
 type ProjectsThunkConfig = {
   state: { projects: ProjectState };
@@ -33,26 +43,14 @@ type ProjectsThunkConfig = {
 };
 
 export const fetchPublicProjects = createAsyncThunk<
-  Project[],
+  PublicProject[],
   void,
   ProjectsThunkConfig
 >(
   "projects/fetchPublicProjects",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await fetch("/api/projects");
-      const data: { projects?: Project[]; message?: string } =
-        await response.json();
-
-      if (!response.ok) {
-        return rejectWithValue(data.message ?? "Unable to load projects.");
-      }
-
-      if (!Array.isArray(data.projects)) {
-        return rejectWithValue("The projects response is invalid.");
-      }
-
-      return data.projects;
+      return await fetchProjects();
     } catch (error) {
       return rejectWithValue(
         error instanceof Error ? error.message : "Unable to load projects.",
@@ -73,61 +71,22 @@ const projectsSlice = createSlice({
   reducers: {
     setSelectedSkills: (state, action: PayloadAction<string[]>) => {
       state.selectedSkills = action.payload;
-
-      // Filter projects based on selected skills
-      if (action.payload.length === 0) {
-        state.filteredProjects = state.allProjects;
-      } else {
-        state.filteredProjects = state.allProjects.filter((project) =>
-          action.payload.every((skill) =>
-            projectHasSkill(project.skills, skill),
-          ),
-        );
-      }
     },
 
     toggleSkill: (state, action: PayloadAction<string>) => {
-      const index = state.selectedSkills.indexOf(action.payload);
-
-      let newSelectedSkills;
-      if (index === -1) {
-        newSelectedSkills = [...state.selectedSkills, action.payload];
-      } else {
-        newSelectedSkills = state.selectedSkills.filter(
-          (skill) => skill !== action.payload,
-        );
-      }
-      state.selectedSkills = newSelectedSkills;
-      // Filter projects based on selected skills
-      if (newSelectedSkills.length === 0) {
-        state.filteredProjects = state.allProjects;
-      } else {
-        state.filteredProjects = state.allProjects.filter((project) =>
-          newSelectedSkills.every((skill) =>
-            projectHasSkill(project.skills, skill),
-          ),
-        );
-      }
+      state.selectedSkills = state.selectedSkills.includes(action.payload)
+        ? state.selectedSkills.filter((skill) => skill !== action.payload)
+        : [...state.selectedSkills, action.payload];
     },
 
     uncheckedSkill: (state, action: PayloadAction<string>) => {
-      const skill = action.payload;
-      state.selectedSkills = state.selectedSkills.filter((s) => s !== skill);
-
-      if (state.selectedSkills.length === 0) {
-        state.filteredProjects = state.allProjects;
-      } else {
-        state.filteredProjects = state.allProjects.filter((project) =>
-          state.selectedSkills.every((skill) =>
-            projectHasSkill(project.skills, skill),
-          ),
-        );
-      }
+      state.selectedSkills = state.selectedSkills.filter(
+        (skill) => skill !== action.payload,
+      );
     },
 
     resetFilters: (state) => {
       state.selectedSkills = [];
-      state.filteredProjects = state.allProjects;
     },
   },
   extraReducers: (builder) => {
@@ -138,7 +97,6 @@ const projectsSlice = createSlice({
       })
       .addCase(fetchPublicProjects.fulfilled, (state, action) => {
         state.allProjects = action.payload;
-        state.filteredProjects = action.payload;
         state.selectedSkills = [];
         state.status = "succeeded";
         state.error = null;
