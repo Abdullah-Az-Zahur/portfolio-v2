@@ -29,10 +29,13 @@ const tabsSlice = createSlice({
       state.activeTab = action.payload.id;
     },
     removeTab: (state, action: PayloadAction<string>) => {
+      const removedTabIndex = state.tabs.findIndex(
+        (tab) => tab.id === action.payload,
+      );
       state.tabs = state.tabs.filter((tab) => tab.id !== action.payload);
       if (state.activeTab === action.payload) {
-        state.activeTab =
-          state.tabs.length > 0 ? state.tabs[state.tabs.length - 1].id : null;
+        const nextTabIndex = Math.max(0, removedTabIndex - 1);
+        state.activeTab = state.tabs[nextTabIndex]?.id ?? null;
       }
     },
 

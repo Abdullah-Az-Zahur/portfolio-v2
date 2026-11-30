@@ -1,8 +1,5 @@
 import ProjectClient from "@/app/(web)/project/_components/ProjectClient";
 import { Metadata } from "next";
-import { getPublicProjects } from "@/lib/projects/getPublicProjects";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -50,9 +47,6 @@ export const metadata: Metadata = {
   },
 };
 
-const ProjectPage = async () => {
-  const projects = await getPublicProjects();
-  return <ProjectClient initialProjects={projects} />;
-};
+const ProjectPage = () => <ProjectClient />;
 
 export default ProjectPage;

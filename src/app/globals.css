@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "highlight.js/styles/github-dark.css";
 
 /* Define theme variant for Tailwind v4 */
 @variant light (&:where([data-theme="light"], [data-theme="light"] *));
@@ -18,6 +19,41 @@
   --app-text: #314158;
   --app-border-color: #7a8fa5;
   --app-border-color-soft: #cbd6e3;
+}
+
+html[data-theme="light"] .snippet-code .hljs {
+  color: #24292f;
+  background: transparent;
+}
+
+html[data-theme="light"] .snippet-code .hljs-keyword,
+html[data-theme="light"] .snippet-code .hljs-selector-tag,
+html[data-theme="light"] .snippet-code .hljs-literal {
+  color: #cf222e;
+}
+
+html[data-theme="light"] .snippet-code .hljs-string,
+html[data-theme="light"] .snippet-code .hljs-attr {
+  color: #0a6b36;
+}
+
+html[data-theme="light"] .snippet-code .hljs-title,
+html[data-theme="light"] .snippet-code .hljs-function {
+  color: #8250df;
+}
+
+.tabbar-scroll-container::-webkit-scrollbar {
+  height: 8px;
+}
+
+.tabbar-scroll-container::-webkit-scrollbar-track {
+  background: var(--app-bg);
+}
+
+.tabbar-scroll-container::-webkit-scrollbar-thumb {
+  border: 2px solid var(--app-bg);
+  border-radius: 9999px;
+  background: var(--app-border-color);
 }
 
 /* ============================================================

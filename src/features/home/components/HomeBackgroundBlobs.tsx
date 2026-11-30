@@ -72,9 +72,9 @@ const HomeBackgroundBlobs = () => {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden"
     >
-      {/* Green Bulb (#43D9AD) */}
+      {/* Teal accent */}
       <motion.div
-        className="absolute left-0 top-0 aspect-square w-[80vw] min-w-104 max-w-[90vh] rounded-full bg-[#43D9AD] blur-[110px] will-change-transform light:opacity-75"
+        className="absolute left-0 top-0 aspect-square w-[80vw] min-w-104 max-w-[90vh] rounded-full bg-[#0e7490] blur-[110px] will-change-transform light:bg-[#43D9AD] light:opacity-75"
         style={{ translateX: "-50%", translateY: "-50%" }}
         initial={{
           x: blobs.green.x,
@@ -114,9 +114,9 @@ const HomeBackgroundBlobs = () => {
         }}
       />
 
-      {/* Blue Bulb (#4D5BCE) */}
+      {/* Indigo accent */}
       <motion.div
-        className="absolute left-0 top-0 aspect-square w-[80vw] min-w-md max-w-[90vh] rounded-full bg-[#4D5BCE] blur-[120px] will-change-transform light:opacity-75"
+        className="absolute left-0 top-0 aspect-square w-[80vw] min-w-md max-w-[90vh] rounded-full bg-[#4338ca] blur-[120px] will-change-transform light:bg-[#4D5BCE] light:opacity-75"
         style={{ translateX: "-50%", translateY: "-50%" }}
         initial={{
           x: blobs.blue.x,

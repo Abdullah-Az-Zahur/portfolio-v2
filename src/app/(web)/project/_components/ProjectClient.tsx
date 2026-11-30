@@ -2,38 +2,47 @@
 
 import React, { useEffect, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { replaceProjects } from "@/store/features/projects/projectsSlice";
+import {
+  fetchPublicProjects,
+  resetFilters,
+} from "@/store/features/projects/projectsSlice";
 import ProjectCard from "./ProjectCard/ProjectCard";
-import type { Project } from "@/store/features/projects/projectsSlice";
 
-type ProjectClientProps = {
-  initialProjects: Project[];
-};
-
-const ProjectClient = ({ initialProjects }: ProjectClientProps) => {
+const ProjectClient = () => {
   const dispatch = useAppDispatch();
-  const { allProjects, filteredProjects, selectedSkills } = useAppSelector(
-    (state) => state.projects,
+  const { allProjects, filteredProjects, selectedSkills, status, error } =
+    useAppSelector((state) => state.projects);
+  const [hasCachedProjects] = useState(() => status === "succeeded");
+  const [visibleCount, setVisibleCount] = useState(() =>
+    hasCachedProjects ? allProjects.length : 1,
   );
-  const [visibleCount, setVisibleCount] = useState(1);
-  const projectsToRender =
-    allProjects.length > 0 ? filteredProjects : initialProjects;
+  const projectsToRender = filteredProjects;
 
   useEffect(() => {
-    dispatch(replaceProjects(initialProjects));
-  }, [dispatch, initialProjects]);
+    if (hasCachedProjects) {
+      dispatch(resetFilters());
+    } else if (status === "idle") {
+      dispatch(fetchPublicProjects());
+    }
+  }, [dispatch, hasCachedProjects, status]);
 
   useEffect(() => {
-    if (initialProjects.length <= 1) return;
+    if (
+      hasCachedProjects ||
+      status !== "succeeded" ||
+      allProjects.length <= 1
+    ) {
+      return;
+    }
 
     const timer = window.setInterval(() => {
       setVisibleCount((count) =>
-        count < initialProjects.length ? count + 1 : count,
+        count < allProjects.length ? count + 1 : count,
       );
     }, 350);
 
     return () => window.clearInterval(timer);
-  }, [initialProjects.length]);
+  }, [allProjects.length, hasCachedProjects, status]);
 
   return (
     <section
@@ -51,7 +60,25 @@ const ProjectClient = ({ initialProjects }: ProjectClientProps) => {
           a technology from the sidebar to view matching projects.
         </p>
       </header>
-      {projectsToRender.length === 0 ? (
+      {status === "loading" ? (
+        <p
+          role="status"
+          className="py-12 text-center text-[#607b96] light:text-[#475569]"
+        >
+          Loading projects...
+        </p>
+      ) : status === "failed" ? (
+        <div role="alert" className="py-12 text-center">
+          <p className="text-[#fca5a5]">{error}</p>
+          <button
+            type="button"
+            onClick={() => dispatch(fetchPublicProjects())}
+            className="mt-4 rounded-lg border border-(--app-border-color) px-4 py-2 text-sm text-[#e5e9f0] hover:bg-white/5 light:border-[#7a8fa5] light:text-[#172337]"
+          >
+            Try again
+          </button>
+        </div>
+      ) : projectsToRender.length === 0 ? (
         <div
           role="status"
           className="flex min-h-[40vh] w-full flex-col items-center justify-center rounded-lg border border-(--app-border-color) p-8 text-center light:border-[#cbd6e3]"
@@ -73,7 +100,9 @@ const ProjectClient = ({ initialProjects }: ProjectClientProps) => {
           ))}
         </div>
       )}
-      {selectedSkills.length === 0 && visibleCount < projectsToRender.length ? (
+      {status === "succeeded" &&
+      selectedSkills.length === 0 &&
+      visibleCount < projectsToRender.length ? (
         <p
           role="status"
           aria-live="polite"

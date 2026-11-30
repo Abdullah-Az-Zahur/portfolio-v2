@@ -42,7 +42,7 @@ const HomePage = async () => {
   const settings = await getPublicSiteSettings();
 
   return (
-    <main className="relative flex min-h-[calc(100svh-3.5rem)] w-full flex-col justify-center overflow-x-hidden bg-slate-950 pb-14 text-slate-400 transition-colors duration-200 light:bg-slate-50 light:text-slate-600 md:pb-12">
+    <main className="relative flex min-h-[calc(100svh-3.5rem)] w-full flex-col justify-center overflow-x-hidden bg-[radial-gradient(ellipse_at_18%_22%,rgba(8,145,178,0.16),transparent_48%),radial-gradient(ellipse_at_82%_72%,rgba(79,70,229,0.18),transparent_48%),#020617] pb-14 text-slate-400 transition-colors duration-200 light:bg-slate-50 light:text-slate-600 md:pb-12">
       {/* Dynamic Roaming Background Blobs */}
       <HomeBackgroundBlobs />
 
