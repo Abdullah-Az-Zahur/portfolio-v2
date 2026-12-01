@@ -49,7 +49,7 @@ export default function ContactSidebarSection({
         {expanded && (
           <motion.ul
             id={id}
-            className="ml-3 mt-2 space-y-1 overflow-hidden"
+            className="space-y-1 overflow-hidden border-b border-(--app-border-color) py-2 pl-3 light:border-[#7a8fa5]"
             initial="closed"
             animate="open"
             exit="closed"
