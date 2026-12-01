@@ -83,7 +83,7 @@ const jsonLd = {
 ```tsx
 // ❌ Current
 <Image
-  src="/assets/images/My half Photo.png"
+  src="/assets/images/my-half-photo.png"
   height="200"
   width="200"
   alt="profile Pic"
@@ -92,7 +92,7 @@ const jsonLd = {
 
 // ✅ Recommended
 <Image
-  src="/assets/images/My half Photo.png"
+  src="/assets/images/my-half-photo.png"
   height="32"
   width="32"
   alt="Profile picture"

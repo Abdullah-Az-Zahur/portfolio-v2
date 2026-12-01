@@ -3,6 +3,7 @@ export const profile = {
   alternateNames: [
     "Md. Abdullah Az Zahur",
     "Abdullah Az-Zahur",
+    "Abdullah Az Zahur",
     "Abdullah Zahur",
   ],
   title: "Software Engineer",
@@ -15,7 +16,7 @@ export const profile = {
   phone: "+880-1705697897",
   phoneDisplay: "+88-01705-697897",
   website: "https://abdullahzahur.vercel.app",
-  portrait: "/assets/images/My half Photo.png",
+  portrait: "/assets/images/my-half-photo.png",
   icon: "/az-icon.webp",
   roles: [
     "Software Engineer",

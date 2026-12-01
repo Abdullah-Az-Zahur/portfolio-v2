@@ -21,7 +21,7 @@ export default function HomePortrait({ onPlay }: HomePortraitProps) {
 
       <div className="relative z-10 w-52 sm:w-72 md:w-80 lg:w-104">
         <Image
-          src="/assets/images/My half Photo.png"
+          src="/assets/images/my-half-photo.png"
           alt="Md. Abdullah Az-Zahur, Software Engineer"
           width={720}
           height={900}

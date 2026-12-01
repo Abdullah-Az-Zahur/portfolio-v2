@@ -1,7 +1,6 @@
 import HomeBackgroundBlobs from "@/features/home/components/HomeBackgroundBlobs";
 import HomeInteractiveFeature from "@/features/home/components/HomeInteractiveFeature";
 import TypingAnimation from "@/shared/ui/TypingAnimation/TypingAnimation";
-import { Metadata } from "next";
 import Link from "next/link";
 import { FiArrowUpRight, FiGithub } from "react-icons/fi";
 import { IoIosArrowForward } from "react-icons/io";
@@ -9,27 +8,7 @@ import { TbSlashes } from "react-icons/tb";
 import { getPublicSiteSettings } from "@/lib/site/getPublicSiteSettings";
 import { profile } from "@/shared/data/profile";
 
-const DEVELOPER_ROLES = [
-  { text: "Software Engineer" },
-  { text: "Front-End Developer" },
-  { text: "MERN Stack Developer" },
-  { text: "Full-Stack Developer" },
-  { text: "Back-End Developer" },
-];
-
-export const metadata: Metadata = {
-  title: `${profile.name} | Software Engineer`,
-  description: profile.description,
-  keywords: [
-    ...profile.roles,
-    "Software Engineer Portfolio",
-    "MERN Stack Portfolio",
-    "AI/ML Research",
-  ],
-  alternates: {
-    canonical: "/",
-  },
-};
+const DEVELOPER_ROLES = profile.roles.map((role) => ({ text: role }));
 
 const HomePage = async () => {
   const settings = await getPublicSiteSettings();

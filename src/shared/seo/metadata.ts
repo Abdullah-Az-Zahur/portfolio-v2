@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { profile } from "@/shared/data/profile";
+import { siteLinks } from "@/shared/data/siteLinks";
 
 export const metadata: Metadata = {
   title: {
@@ -12,12 +13,7 @@ export const metadata: Metadata = {
   keywords: [
     profile.name,
     ...profile.alternateNames,
-    profile.title,
-    "AI/ML Researcher",
-    "Deep Learning",
-    "MERN Stack Developer",
-    "Full-Stack Developer",
-    "Next.js Developer",
+    ...profile.roles,
     "Bangladesh Software Engineer",
     ...profile.skills,
   ],
@@ -27,7 +23,7 @@ export const metadata: Metadata = {
   category: "technology",
   classification: "Personal Portfolio & Software Development Showcase",
   alternates: {
-    canonical: "/",
+    canonical: siteLinks.home,
   },
   robots: {
     index: true,
@@ -61,7 +57,7 @@ export const metadata: Metadata = {
         url: profile.portrait,
         width: 1200,
         height: 630,
-        alt: `${profile.name} software engineer portfolio preview`,
+        alt: `${profile.name} - ${profile.title}`,
       },
     ],
   },
@@ -72,3 +68,59 @@ export const metadata: Metadata = {
     images: [profile.portrait],
   },
 };
+
+type CreatePageMetadataOptions = {
+  title: string;
+  description: string;
+  path: string;
+  keywords?: string[];
+  type?: "website" | "profile" | "article";
+  image?: string;
+  imageAlt?: string;
+};
+
+export function createPageMetadata({
+  title,
+  description,
+  path,
+  keywords = [],
+  type = "website",
+  image = profile.portrait,
+  imageAlt,
+}: CreatePageMetadataOptions): Metadata {
+  const fullTitle = `${title} | ${profile.name}`;
+  const resolvedAlt = imageAlt ?? `${fullTitle} preview`;
+
+  return {
+    title,
+    description,
+    keywords: Array.from(
+      new Set([profile.name, ...profile.roles, ...keywords]),
+    ),
+    alternates: {
+      canonical: path,
+    },
+    openGraph: {
+      title: fullTitle,
+      description,
+      url: path,
+      siteName: `${profile.name} Portfolio`,
+      type,
+      locale: "en_US",
+      images: [
+        {
+          url: image,
+          width: 1200,
+          height: 630,
+          alt: resolvedAlt,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description,
+      images: [image],
+    },
+  };
+}
