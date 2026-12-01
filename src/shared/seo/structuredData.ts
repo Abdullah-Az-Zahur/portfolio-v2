@@ -1,10 +1,11 @@
-import { siteLinks } from "@/shared/data/siteLinks";
+import { siteLinks, socialLinks } from "@/shared/data/siteLinks";
 import { profile } from "@/shared/data/profile";
 
 export function getStructuredData() {
   const person = {
     "@context": "https://schema.org",
     "@type": "Person",
+    "@id": `${profile.website}/#person`,
     name: profile.name,
     alternateName: [...profile.alternateNames],
     url: profile.website,
@@ -21,7 +22,8 @@ export function getStructuredData() {
       addressRegion: "Khulna",
       addressCountry: "BD",
     },
-    sameAs: [siteLinks.linkedin, siteLinks.github, siteLinks.facebook],
+    // সব সোশ্যাল লিংক (YouTube, X/Twitter, Instagram সহ) অটোমেটিক যুক্ত হবে
+    sameAs: Object.values(socialLinks),
     email: `mailto:${profile.email}`,
     contactPoint: {
       "@type": "ContactPoint",
@@ -29,39 +31,24 @@ export function getStructuredData() {
       telephone: profile.phone,
       email: profile.email,
     },
-    knowsAbout: [
-      "Software Engineering",
-      "MERN Stack",
-      "React",
-      "Next.js",
-      "Node.js",
-      "MongoDB",
-      "TypeScript",
-      "JavaScript",
-      "Tailwind CSS",
-      "Web Development",
-      "Front-End Development",
-      "Back-End Development",
-      "Full Stack Development",
-      "Artificial Intelligence",
-      "Machine Learning",
-      "Deep Learning",
-      "Healthcare Research",
-    ],
+    // profile.ts থেকে সব রোল ও স্কিল অটোমেটিক চলে আসবে
+    knowsAbout: Array.from(
+      new Set([...profile.roles, ...profile.skills, "Healthcare Research"]),
+    ),
   };
 
   const website = {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": `${profile.website}/#website`,
     name: `${profile.name} Portfolio`,
     url: profile.website,
     author: {
-      "@type": "Person",
-      name: profile.name,
+      "@id": `${profile.website}/#person`,
     },
     potentialAction: {
       "@type": "SearchAction",
-      target: `${profile.website}/project?search={search_term_string}`,
+      target: `${profile.website}${siteLinks.projects}?search={search_term_string}`,
       "query-input": "required name=search_term_string",
     },
   };

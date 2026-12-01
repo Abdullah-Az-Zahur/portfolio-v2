@@ -3,6 +3,7 @@ export const profile = {
   alternateNames: [
     "Md. Abdullah Az Zahur",
     "Abdullah Az-Zahur",
+    "Abdullah Az Zahur",
     "Abdullah Zahur",
   ],
   title: "Software Engineer",
