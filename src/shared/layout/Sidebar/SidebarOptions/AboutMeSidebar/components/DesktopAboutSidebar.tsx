@@ -74,7 +74,11 @@ export default function DesktopAboutSidebar({
         <motion.button
           type="button"
           aria-expanded={isMainDropdownExpanded}
-          className="flex w-full cursor-pointer items-center gap-2 border-b border-(--app-border-color) py-2 pl-3 pr-3 text-left text-white hover:text-[#3b82f6] light:border-[#7a8fa5] light:text-[#172337] light:hover:text-[#2563a8]"
+          className={`flex w-full cursor-pointer items-center gap-2 py-2 pl-3 pr-3 text-left text-white hover:text-[#3b82f6] light:text-[#172337] light:hover:text-[#2563a8] ${
+            isMainDropdownExpanded
+              ? "border-b border-(--app-border-color) light:border-[#7a8fa5]"
+              : ""
+          }`}
           onClick={() => onToggleDropdown(mainDropdownKey)}
           whileHover={{ x: 3 }}
           whileTap={{ scale: 0.98 }}
@@ -118,26 +122,27 @@ export default function DesktopAboutSidebar({
                     onToggleDropdown={onToggleDropdown}
                     onSelectItem={onSelectItem}
                   />
-
-                  <motion.div
-                    key={`resources-${activeCategory.id}`}
-                    variants={resourcesVariants}
-                    initial="hidden"
-                    animate="visible"
-                    className="mt-2 border-t border-(--app-border-color) light:border-[#7a8fa5]"
-                  >
-                    <AboutSidebarResources
-                      resources={aboutSidebarResources}
-                      wrapperClassName=""
-                      linkClassName="flex items-center gap-2 text-[#93c5fd] hover:text-[#3b82f6] light:text-[#2563a8] light:hover:text-[#0e7490] transition duration-200 pl-3"
-                      itemClassName="flex items-center justify-between border-b border-(--app-border-color) light:border-[#7a8fa5] py-2 pl-3"
-                    />
-                  </motion.div>
                 </motion.div>
               ) : null}
             </AnimatePresence>
           </motion.div>
         </AnimatePresence>
+
+        <motion.div
+          variants={resourcesVariants}
+          initial="hidden"
+          animate="visible"
+          className={`border-t border-(--app-border-color) light:border-[#7a8fa5] ${
+            isMainDropdownExpanded ? "mt-2" : ""
+          }`}
+        >
+          <AboutSidebarResources
+            resources={aboutSidebarResources}
+            wrapperClassName=""
+            linkClassName="flex items-center gap-2 text-[#93c5fd] hover:text-[#3b82f6] light:text-[#2563a8] light:hover:text-[#0e7490] transition duration-200 pl-3"
+            itemClassName="flex items-center justify-between border-b border-(--app-border-color) light:border-[#7a8fa5] py-2 pl-3"
+          />
+        </motion.div>
       </div>
     </div>
   );

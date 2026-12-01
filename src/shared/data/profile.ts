@@ -16,7 +16,7 @@ export const profile = {
   phone: "+880-1705697897",
   phoneDisplay: "+88-01705-697897",
   website: "https://abdullahzahur.vercel.app",
-  portrait: "/assets/images/my-half-photo.png",
+  portrait: "/assets/images/my-half-Photo.png",
   icon: "/az-icon.webp",
   roles: [
     "Software Engineer",
