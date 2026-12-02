@@ -16,22 +16,37 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-export function isAboutEntry(value: unknown): value is AboutEntry {
-  return (
-    isRecord(value) &&
-    typeof value.key === "string" &&
-    typeof value.category === "string" &&
-    typeof value.group === "string" &&
-    typeof value.label === "string" &&
-    typeof value.content === "string" &&
-    typeof value.iconKey === "string" &&
-    typeof value.color === "string" &&
-    (value.resourceUrl === undefined ||
-      typeof value.resourceUrl === "string") &&
-    (value.showResource === undefined ||
-      typeof value.showResource === "boolean") &&
-    (value.order === undefined || typeof value.order === "number")
-  );
+export function parseAboutEntry(value: unknown): AboutEntry | null {
+  if (
+    !isRecord(value) ||
+    typeof value.key !== "string" ||
+    typeof value.category !== "string" ||
+    typeof value.group !== "string" ||
+    typeof value.label !== "string" ||
+    typeof value.content !== "string" ||
+    (value.iconKey !== undefined && typeof value.iconKey !== "string") ||
+    (value.color !== undefined && typeof value.color !== "string") ||
+    (value.resourceUrl !== undefined &&
+      typeof value.resourceUrl !== "string") ||
+    (value.showResource !== undefined &&
+      typeof value.showResource !== "boolean") ||
+    (value.order !== undefined && typeof value.order !== "number")
+  ) {
+    return null;
+  }
+
+  return {
+    key: value.key,
+    category: value.category,
+    group: value.group,
+    label: value.label,
+    content: value.content,
+    iconKey: value.iconKey ?? "user",
+    color: value.color ?? "blue",
+    resourceUrl: value.resourceUrl,
+    showResource: value.showResource,
+    order: value.order,
+  };
 }
 
 export function parseAboutEntries(value: unknown): AboutEntry[] | null {
@@ -39,8 +54,9 @@ export function parseAboutEntries(value: unknown): AboutEntry[] | null {
 
   const entries: AboutEntry[] = [];
   for (const entry of value) {
-    if (!isAboutEntry(entry)) return null;
-    entries.push(entry);
+    const parsedEntry = parseAboutEntry(entry);
+    if (!parsedEntry) return null;
+    entries.push(parsedEntry);
   }
   return entries;
 }

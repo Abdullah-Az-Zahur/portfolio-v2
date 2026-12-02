@@ -1,8 +1,8 @@
 import type { AboutEntry, NewAboutItem } from "../_types";
 import {
   getResponseMessage,
-  isAboutEntry,
   isRecord,
+  parseAboutEntry,
   parseAboutEntries,
 } from "../_utils/aboutProfileData";
 
@@ -44,10 +44,11 @@ export async function saveAboutEntry(entry: AboutEntry): Promise<AboutEntry> {
     "Unable to save About item.",
   );
   const savedEntry = isRecord(data) ? data.entry : undefined;
-  if (!isAboutEntry(savedEntry)) {
+  const parsedEntry = parseAboutEntry(savedEntry);
+  if (!parsedEntry) {
     throw new Error("The server returned invalid About item data.");
   }
-  return savedEntry;
+  return parsedEntry;
 }
 
 export async function createAboutEntry(
@@ -62,10 +63,11 @@ export async function createAboutEntry(
     "Unable to create About item.",
   );
   const createdEntry = isRecord(data) ? data.entry : undefined;
-  if (!isAboutEntry(createdEntry)) {
+  const parsedEntry = parseAboutEntry(createdEntry);
+  if (!parsedEntry) {
     throw new Error("The server returned invalid About item data.");
   }
-  return createdEntry;
+  return parsedEntry;
 }
 
 export async function deleteAboutEntry(key: string) {
