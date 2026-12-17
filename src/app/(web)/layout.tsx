@@ -42,12 +42,9 @@ export default function WebLayout({
             }`}
           >
             {!isHomePage && (
-              <aside
-                aria-label="Sidebar Navigation"
-                className="w-full shrink-0 overflow-x-hidden md:h-full md:w-64 lg:w-72 md:overflow-y-auto"
-              >
+              <div className="w-full shrink-0 overflow-x-hidden md:h-full md:w-64 lg:w-72 md:overflow-y-auto">
                 <Sidebar />
-              </aside>
+              </div>
             )}
 
             {/* Main Content Area */}

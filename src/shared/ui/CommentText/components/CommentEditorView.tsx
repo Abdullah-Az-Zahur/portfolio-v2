@@ -3,14 +3,13 @@
 import CommentLineRow from "./CommentLineRow";
 import { useTypewriterProgress } from "../hooks/useTypewriterProgress";
 import type { TypewriterTiming } from "../types";
+import { useBrowserTranslation } from "@/shared/hooks/useBrowserTranslation";
 
 type CommentEditorViewProps = TypewriterTiming & {
-  rawText: string;
   lines: string[];
 };
 
 export default function CommentEditorView({
-  rawText,
   lines,
   typingSpeed,
   lineDelay,
@@ -21,20 +20,19 @@ export default function CommentEditorView({
     lineDelay,
     startDelay,
   });
+  const { isActive: isTranslationActive } = useBrowserTranslation();
 
   return (
-    <>
-      <p className="sr-only">{rawText}</p>
-      <div className="grid gap-y-1 text-sm md:text-base">
-        {lines.map((line, index) => (
-          <CommentLineRow
-            key={`${index}-${line}`}
-            lineNumber={index + 1}
-            fullText={line}
-            visibleCount={visibleChars[index] ?? 0}
-          />
-        ))}
-      </div>
-    </>
+    <div className="grid gap-y-1 text-sm md:text-base">
+      {lines.map((line, index) => (
+        <CommentLineRow
+          key={`${index}-${line}`}
+          lineNumber={index + 1}
+          fullText={line}
+          visibleCount={visibleChars[index] ?? 0}
+          hideCursor={isTranslationActive}
+        />
+      ))}
+    </div>
   );
 }

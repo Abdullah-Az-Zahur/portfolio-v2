@@ -64,30 +64,6 @@ export default function AdminShell({ children }: AdminShellProps) {
             })}
           </nav>
 
-          <div className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-4">
-            <p className="text-xs uppercase tracking-[0.25em] text-slate-400">
-              System Status
-            </p>
-            <div className="mt-3 flex items-center justify-between text-sm">
-              <span className="text-slate-300">NextAuth</span>
-              <span className="rounded-full bg-emerald-400/15 px-3 py-1 text-emerald-300">
-                Ready
-              </span>
-            </div>
-            <div className="mt-2 flex items-center justify-between text-sm">
-              <span className="text-slate-300">MongoDB</span>
-              <span className="rounded-full bg-emerald-400/15 px-3 py-1 text-emerald-300">
-                Ready
-              </span>
-            </div>
-            <div className="mt-2 flex items-center justify-between text-sm">
-              <span className="text-slate-300">Cloudinary</span>
-              <span className="rounded-full bg-emerald-400/15 px-3 py-1 text-emerald-300">
-                Ready
-              </span>
-            </div>
-          </div>
-
           <Link
             href="/"
             className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-slate-200 transition hover:bg-white/10"

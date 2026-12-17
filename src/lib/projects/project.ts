@@ -15,9 +15,16 @@ export class ProjectInputError extends Error {
   }
 }
 
+type ProjectStringField =
+  "name" | "description" | "liveLink" | "repoLink" | "image";
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 function readOptionalString(
   payload: Record<string, unknown>,
-  key: string,
+  key: ProjectStringField,
   maxLength: number,
 ) {
   const value = payload[key];
@@ -31,17 +38,19 @@ function readOptionalString(
 function validateHttpsUrl(value: string, field: string) {
   if (!value) return;
 
+  let url: URL;
   try {
-    const url = new URL(value);
-    if (
-      url.protocol !== "https:" ||
-      !url.hostname ||
-      url.username ||
-      url.password
-    ) {
-      throw new Error();
-    }
+    url = new URL(value);
   } catch {
+    throw new ProjectInputError(`Project ${field} must be a valid HTTPS URL.`);
+  }
+
+  if (
+    url.protocol !== "https:" ||
+    !url.hostname ||
+    url.username ||
+    url.password
+  ) {
     throw new ProjectInputError(`Project ${field} must be a valid HTTPS URL.`);
   }
 }
@@ -52,26 +61,25 @@ function validateImagePath(value: string) {
 }
 
 export function parseProjectInput(value: unknown): ProjectInput {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
+  if (!isRecord(value)) {
     throw new ProjectInputError("Project payload must be an object.");
   }
 
-  const payload = value as Record<string, unknown>;
-  const name = readOptionalString(payload, "name", 100);
-  const description = readOptionalString(payload, "description", 2000);
+  const name = readOptionalString(value, "name", 100);
+  const description = readOptionalString(value, "description", 2000);
 
   if (!name || !description) {
     throw new ProjectInputError("Project name and description are required.");
   }
 
-  const liveLink = readOptionalString(payload, "liveLink", 2048);
-  const repoLink = readOptionalString(payload, "repoLink", 2048);
-  const image = readOptionalString(payload, "image", 2048);
+  const liveLink = readOptionalString(value, "liveLink", 2048);
+  const repoLink = readOptionalString(value, "repoLink", 2048);
+  const image = readOptionalString(value, "image", 2048);
   validateHttpsUrl(liveLink, "live link");
   validateHttpsUrl(repoLink, "repository link");
   validateImagePath(image);
 
-  const rawSkills = payload.skills ?? [];
+  const rawSkills = value.skills ?? [];
   if (
     !Array.isArray(rawSkills) ||
     rawSkills.length > 30 ||
@@ -88,7 +96,7 @@ export function parseProjectInput(value: unknown): ProjectInput {
     throw new ProjectInputError("Project skills must be unique.");
   }
 
-  const order = payload.order ?? 0;
+  const order = value.order ?? 0;
   if (typeof order !== "number" || !Number.isSafeInteger(order) || order < 0) {
     throw new ProjectInputError(
       "Project order must be a non-negative integer.",

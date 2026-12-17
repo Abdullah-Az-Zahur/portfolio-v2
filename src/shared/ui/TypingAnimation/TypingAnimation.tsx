@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useBrowserTranslation } from "@/shared/hooks/useBrowserTranslation";
 
 type TypingAnimationProps = {
@@ -11,9 +11,6 @@ type TypingAnimationProps = {
   pauseTime?: number;
   showCursor?: boolean;
 };
-
-const cursorAnimation = { opacity: [1, 0, 1] };
-const hiddenCursorAnimation = { opacity: 0 };
 
 export default function TypingAnimation({
   texts,
@@ -25,16 +22,14 @@ export default function TypingAnimation({
   const [textIndex, setTextIndex] = useState(0);
   const [visibleCharacters, setVisibleCharacters] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
-  const { isTranslationActive, translationActiveRef } = useBrowserTranslation();
+  const { isActive: isTranslationActive } = useBrowserTranslation();
+  const shouldReduceMotion = useReducedMotion() ?? false;
 
   useEffect(() => {
-    if (isTranslationActive) return;
-
+    if (texts.length === 0 || shouldReduceMotion) return;
     const currentText = texts[textIndex]?.text ?? "";
     const schedule = (callback: () => void, delay: number) => {
-      const timeout = setTimeout(() => {
-        if (!translationActiveRef.current) callback();
-      }, delay);
+      const timeout = setTimeout(callback, delay);
       return () => clearTimeout(timeout);
     };
 
@@ -68,58 +63,62 @@ export default function TypingAnimation({
     typingSpeed,
     deleteSpeed,
     pauseTime,
-    isTranslationActive,
-    translationActiveRef,
+    shouldReduceMotion,
   ]);
 
   const currentRole = texts[textIndex];
   const currentText = currentRole?.text ?? "";
   const visibleRatio =
-    isTranslationActive || currentText.length === 0
+    shouldReduceMotion || currentText.length === 0
       ? 1
       : visibleCharacters / currentText.length;
 
   return (
-    <motion.span
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.3 }}
-      className={`relative inline-block text-xl font-raleway text-primary md:text-3xl ${currentRole?.className ?? ""}`}
-    >
-      <span
-        className="inline-block"
-        style={{ clipPath: `inset(0 ${(1 - visibleRatio) * 100}% 0 0)` }}
-      >
-        {currentText}
+    <span className="relative grid min-w-0 max-w-full flex-1 overflow-hidden align-bottom">
+      <span className="sr-only">
+        {texts.map((role) => role.text).join(", ")}
       </span>
-      <span
+      <motion.span
         aria-hidden="true"
-        translate="no"
-        className="pointer-events-none absolute left-0 top-0 whitespace-pre"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: shouldReduceMotion ? 0 : 0.3 }}
+        className={`col-start-1 row-start-1 inline-grid min-w-0 max-w-full truncate whitespace-nowrap text-xl font-raleway text-primary md:text-3xl ${currentRole?.className ?? ""}`}
       >
-        <span className="invisible">
-          {currentText.slice(0, visibleCharacters)}
-        </span>
-        {showCursor && (
+        {texts.map((role, index) => (
+          <span
+            key={`${index}-${role.text}`}
+            className={`col-start-1 row-start-1 inline-block min-w-0 max-w-full truncate whitespace-nowrap ${role.className ?? ""}`}
+            style={{
+              clipPath: `inset(0 ${
+                index === textIndex ? (1 - visibleRatio) * 100 : 100
+              }% 0 0)`,
+              opacity: index === textIndex ? 1 : 0,
+            }}
+          >
+            {role.text}
+          </span>
+        ))}
+      </motion.span>
+      {showCursor && !isTranslationActive && !shouldReduceMotion && (
+        <span
+          aria-hidden="true"
+          translate="no"
+          className="pointer-events-none absolute left-0 top-0 inline-grid whitespace-pre"
+        >
+          <span className="invisible col-start-1 row-start-1">
+            {currentText.slice(0, visibleCharacters)}
+          </span>
           <motion.span
-            animate={
-              isTranslationActive ? hiddenCursorAnimation : cursorAnimation
-            }
-            transition={
-              isTranslationActive
-                ? { duration: 0.1 }
-                : { duration: 0.8, repeat: Infinity, ease: "linear" }
-            }
-            className="ml-0.5 inline-block text-primary"
+            className="col-start-1 row-start-1 ml-0.5 inline-block text-primary"
+            animate={{ opacity: [1, 0, 1] }}
+            transition={{ duration: 0.8, repeat: Infinity, ease: "linear" }}
           >
             |
           </motion.span>
-        )}
-        <span className="invisible">
-          {currentText.slice(visibleCharacters)}
         </span>
-      </span>
-    </motion.span>
+      )}
+    </span>
   );
 }
