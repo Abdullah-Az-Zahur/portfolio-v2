@@ -18,14 +18,7 @@ export const profile = {
   website: "https://abdullahzahur.vercel.app",
   portrait: "/assets/images/my-half-Photo.png",
   icon: "/az-icon.webp",
-  roles: [
-    "Software Engineer",
-    "Full-Stack Developer",
-    "MERN Stack Developer",
-    "Front-End Developer",
-    "Back-End Developer",
-    "AI/ML Researcher",
-  ],
+  roles: ["Software Engineer", "AI/ML Researcher", "Web Developer"],
   skills: [
     "Python",
     "JavaScript",
