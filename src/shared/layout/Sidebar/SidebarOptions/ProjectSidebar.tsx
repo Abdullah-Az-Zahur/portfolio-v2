@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { IoMdArrowDropdown, IoMdArrowDropright } from "react-icons/io";
 import { addTab, removeTab } from "@/store/features/tabs/tabsSlice";
@@ -18,10 +18,15 @@ export default function ProjectSidebar() {
   const { tabs } = useAppSelector((state) => state.tabs);
   const [isDropdownOpen, setIsDropdownOpen] = useState(true);
   const skillTabId = (skill: string) => `project-skill:${skill}`;
-  const availableSkills = Array.from(
-    new Set(allProjects.flatMap((project) => project.skills)),
-  ).sort();
-  const projectSkills = getAvailableProjectSkillOptions(availableSkills);
+  const projectSkills = useMemo(
+    () =>
+      getAvailableProjectSkillOptions(
+        Array.from(
+          new Set(allProjects.flatMap((project) => project.skills)),
+        ).sort(),
+      ),
+    [allProjects],
+  );
   const filtersId = "project-skill-filters";
 
   function handleSkillToggle(skill: string) {

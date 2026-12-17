@@ -1,10 +1,12 @@
 export const profile = {
   name: "Md. Abdullah Az-Zahur",
+  bengaliName: "মোঃ আব্দুল্লাহ আজ-জোহর",
   alternateNames: [
     "Md. Abdullah Az Zahur",
     "Abdullah Az-Zahur",
     "Abdullah Az Zahur",
     "Abdullah Zahur",
+    "মোঃ আব্দুল্লাহ আজ-জোহর",
   ],
   title: "Software Engineer",
   location: "Mongla Port, Khulna, Bangladesh",

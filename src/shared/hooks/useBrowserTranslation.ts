@@ -1,35 +1,53 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+
+type BrowserTranslation = {
+  isActive: boolean;
+  targetLanguage: string | null;
+};
+
+function getLanguage(value: string) {
+  return value.trim().toLowerCase().split("-")[0] || null;
+}
 
 export function useBrowserTranslation() {
-  const [isTranslationActive, setIsTranslationActive] = useState(false);
-  const translationActiveRef = useRef(false);
+  const [translation, setTranslation] = useState<BrowserTranslation>({
+    isActive: false,
+    targetLanguage: null,
+  });
 
   useEffect(() => {
     const root = document.documentElement;
     const body = document.body;
-    const originalLanguage = root.lang.toLowerCase();
+    const originalLanguage = getLanguage(root.lang);
 
     const syncTranslationState = () => {
-      const hasTranslationClass = [root, body].some(
-        (element) =>
-          element.classList.contains("translated-ltr") ||
-          element.classList.contains("translated-rtl"),
+      const hasTranslationClass = [root, body].some((element) =>
+        ["translated-ltr", "translated-rtl"].some((className) =>
+          element.classList.contains(className),
+        ),
       );
-      const currentLanguage = root.lang.toLowerCase();
-      const isTranslated =
-        hasTranslationClass ||
-        Boolean(
-          originalLanguage &&
-          currentLanguage &&
-          currentLanguage !== originalLanguage,
-        );
+      const changedLanguage = [root.lang, body.lang]
+        .map(getLanguage)
+        .find((language) => language && language !== originalLanguage);
+      const googleTranslateTarget = hasTranslationClass
+        ? document.cookie.match(/(?:^|;\s*)googtrans=\/[^/]+\/([a-z-]+)/i)?.[1]
+        : undefined;
+      const targetLanguage =
+        changedLanguage ??
+        (googleTranslateTarget ? getLanguage(googleTranslateTarget) : null);
+      const nextTranslation = {
+        isActive: hasTranslationClass || Boolean(changedLanguage),
+        targetLanguage,
+      };
 
-      if (translationActiveRef.current !== isTranslated) {
-        translationActiveRef.current = isTranslated;
-        setIsTranslationActive(isTranslated);
-      }
+      setTranslation((current) =>
+        current.isActive === nextTranslation.isActive &&
+        current.targetLanguage === nextTranslation.targetLanguage
+          ? current
+          : nextTranslation,
+      );
     };
 
     const observer = new MutationObserver(syncTranslationState);
@@ -39,12 +57,12 @@ export function useBrowserTranslation() {
     });
     observer.observe(body, {
       attributes: true,
-      attributeFilter: ["class"],
+      attributeFilter: ["class", "lang"],
     });
     syncTranslationState();
 
     return () => observer.disconnect();
   }, []);
 
-  return { isTranslationActive, translationActiveRef };
+  return translation;
 }

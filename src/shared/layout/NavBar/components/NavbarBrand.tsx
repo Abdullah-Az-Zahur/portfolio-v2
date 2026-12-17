@@ -10,7 +10,7 @@ type NavbarBrandProps = {
 
 export default function NavbarBrand({ pathname }: NavbarBrandProps) {
   return (
-    <div className="flex h-full items-center gap-2 border-r-0 border-(--app-border-color) px-3 py-2 light:border-[#cbd6e3] md:w-auto md:max-w-[420px] md:shrink-0 md:border-r">
+    <div className="flex h-full min-w-0 items-center gap-2 border-r-0 border-(--app-border-color) px-3 py-2 light:border-[#cbd6e3] md:w-auto md:max-w-[420px] md:shrink-0 md:border-r">
       <Link
         href="/dashboard"
         aria-label="Open dashboard"

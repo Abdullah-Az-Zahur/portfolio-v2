@@ -30,7 +30,6 @@ export default function CommentText({
     >
       <CommentEditorView
         key={lines.join("\n")}
-        rawText={text}
         lines={lines}
         typingSpeed={typingSpeed}
         lineDelay={lineDelay}

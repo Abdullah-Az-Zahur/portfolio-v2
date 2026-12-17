@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import type { TypewriterTiming } from "../types";
-import { useBrowserTranslation } from "@/shared/hooks/useBrowserTranslation";
 
 export function useTypewriterProgress(
   lines: string[],
@@ -12,16 +12,16 @@ export function useTypewriterProgress(
     lines.map(() => 0),
   );
   const [started, setStarted] = useState(false);
-  const { isTranslationActive, translationActiveRef } = useBrowserTranslation();
+  const shouldReduceMotion = useReducedMotion() ?? false;
 
   useEffect(() => {
-    if (isTranslationActive || started || lines.length <= 2) return;
+    if (shouldReduceMotion || started || lines.length <= 2) return;
     const timer = setTimeout(() => setStarted(true), startDelay);
     return () => clearTimeout(timer);
-  }, [isTranslationActive, started, startDelay, lines.length]);
+  }, [shouldReduceMotion, started, startDelay, lines.length]);
 
   useEffect(() => {
-    if (isTranslationActive || !started) return;
+    if (shouldReduceMotion || !started) return;
 
     const activeIndex = visibleChars.findIndex(
       (count, index) => count < (lines[index]?.length ?? 0),
@@ -37,7 +37,6 @@ export function useTypewriterProgress(
     const delay = nextCount >= targetLength ? lineDelay : typingSpeed;
 
     const timer = setTimeout(() => {
-      if (translationActiveRef.current) return;
       setVisibleChars((previous) => {
         const next = [...previous];
         next[activeIndex] = nextCount;
@@ -47,14 +46,13 @@ export function useTypewriterProgress(
 
     return () => clearTimeout(timer);
   }, [
-    isTranslationActive,
     started,
+    shouldReduceMotion,
     visibleChars,
     lines,
     typingSpeed,
     lineDelay,
-    translationActiveRef,
   ]);
 
-  return isTranslationActive ? lines.map((line) => line.length) : visibleChars;
+  return shouldReduceMotion ? lines.map((line) => line.length) : visibleChars;
 }
