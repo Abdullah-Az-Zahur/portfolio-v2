@@ -1,102 +1,125 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { useBrowserTranslation } from "@/shared/hooks/useBrowserTranslation";
 
-interface TypingAnimationProps {
+type TypingAnimationProps = {
   texts: { text: string; className?: string }[];
   typingSpeed?: number;
   deleteSpeed?: number;
   pauseTime?: number;
   showCursor?: boolean;
-}
+};
 
-const TypingAnimation: React.FC<TypingAnimationProps> = ({
+const cursorAnimation = { opacity: [1, 0, 1] };
+const hiddenCursorAnimation = { opacity: 0 };
+
+export default function TypingAnimation({
   texts,
   typingSpeed = 90,
   deleteSpeed = 45,
   pauseTime = 1200,
   showCursor = true,
-}) => {
+}: TypingAnimationProps) {
   const [textIndex, setTextIndex] = useState(0);
-  const [displayText, setDisplayText] = useState("");
+  const [visibleCharacters, setVisibleCharacters] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [cursorVisible, setCursorVisible] = useState(true);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const { isTranslationActive, translationActiveRef } = useBrowserTranslation();
 
-  // Typing effect
   useEffect(() => {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    if (isTranslationActive) return;
 
-    const currentFull = texts[textIndex]?.text ?? "";
-
-    if (!isDeleting && displayText.length < currentFull.length) {
-      // typing character by character
-      const nextChar = currentFull[displayText.length];
-      // Natural variation: pause slightly longer after punctuation
-      const isPunctuation = /[.,!?;:]/.test(nextChar);
-      const delay = typingSpeed + (isPunctuation ? 120 : 0);
-
-      timeoutRef.current = setTimeout(() => {
-        setDisplayText(currentFull.slice(0, displayText.length + 1));
+    const currentText = texts[textIndex]?.text ?? "";
+    const schedule = (callback: () => void, delay: number) => {
+      const timeout = setTimeout(() => {
+        if (!translationActiveRef.current) callback();
       }, delay);
-    } else if (!isDeleting && displayText.length === currentFull.length) {
-      // Pause before deleting
-      timeoutRef.current = setTimeout(() => setIsDeleting(true), pauseTime);
-    } else if (isDeleting && displayText.length > 0) {
-      // deleting
-      timeoutRef.current = setTimeout(() => {
-        setDisplayText(currentFull.slice(0, displayText.length - 1));
-      }, deleteSpeed);
-    } else {
-      // move to next text
-      timeoutRef.current = setTimeout(() => {
-        setIsDeleting(false);
-        setTextIndex((prev) => (prev + 1) % texts.length);
-      }, 250);
+      return () => clearTimeout(timeout);
+    };
+
+    if (!isDeleting && visibleCharacters < currentText.length) {
+      const nextChar = currentText[visibleCharacters];
+      const isPunctuation = /[.,!?;:]/.test(nextChar);
+      return schedule(
+        () => setVisibleCharacters((count) => count + 1),
+        typingSpeed + (isPunctuation ? 120 : 0),
+      );
+    }
+    if (!isDeleting && visibleCharacters === currentText.length) {
+      return schedule(() => setIsDeleting(true), pauseTime);
+    }
+    if (isDeleting && visibleCharacters > 0) {
+      return schedule(
+        () => setVisibleCharacters((count) => count - 1),
+        deleteSpeed,
+      );
     }
 
-    return () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    };
+    return schedule(() => {
+      setIsDeleting(false);
+      setTextIndex((prev) => (prev + 1) % texts.length);
+    }, 250);
   }, [
-    displayText,
+    visibleCharacters,
     isDeleting,
     textIndex,
     texts,
     typingSpeed,
     deleteSpeed,
     pauseTime,
+    isTranslationActive,
+    translationActiveRef,
   ]);
 
-  // Blinking cursor
-  useEffect(() => {
-    const blink = setInterval(() => setCursorVisible((v) => !v), 500);
-    return () => clearInterval(blink);
-  }, []);
+  const currentRole = texts[textIndex];
+  const currentText = currentRole?.text ?? "";
+  const visibleRatio =
+    isTranslationActive || currentText.length === 0
+      ? 1
+      : visibleCharacters / currentText.length;
 
   return (
     <motion.span
-      key={textIndex}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.3 }}
-      className={`text-xl font-raleway md:text-3xl text-primary ${texts[textIndex]?.className ?? ""}`}
+      className={`relative inline-block text-xl font-raleway text-primary md:text-3xl ${currentRole?.className ?? ""}`}
     >
-      {displayText}
-      {showCursor && (
-        <motion.span
-          aria-hidden
-          animate={{ opacity: cursorVisible ? 1 : 0 }}
-          transition={{ duration: 0.1 }}
-          className="ml-0.5 inline-block"
-        >
-          |
-        </motion.span>
-      )}
+      <span
+        className="inline-block"
+        style={{ clipPath: `inset(0 ${(1 - visibleRatio) * 100}% 0 0)` }}
+      >
+        {currentText}
+      </span>
+      <span
+        aria-hidden="true"
+        translate="no"
+        className="pointer-events-none absolute left-0 top-0 whitespace-pre"
+      >
+        <span className="invisible">
+          {currentText.slice(0, visibleCharacters)}
+        </span>
+        {showCursor && (
+          <motion.span
+            animate={
+              isTranslationActive ? hiddenCursorAnimation : cursorAnimation
+            }
+            transition={
+              isTranslationActive
+                ? { duration: 0.1 }
+                : { duration: 0.8, repeat: Infinity, ease: "linear" }
+            }
+            className="ml-0.5 inline-block text-primary"
+          >
+            |
+          </motion.span>
+        )}
+        <span className="invisible">
+          {currentText.slice(visibleCharacters)}
+        </span>
+      </span>
     </motion.span>
   );
-};
-
-export default TypingAnimation;
+}

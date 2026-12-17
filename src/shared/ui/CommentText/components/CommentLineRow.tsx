@@ -23,9 +23,28 @@ export default function CommentLineRow({
       >
         {lineNumber}
       </span>
-      <span className="min-w-0 whitespace-pre">
-        {fullText.slice(0, visibleCount)}
-        {isTyping && <Cursor />}
+      <span className="relative min-w-0 whitespace-pre">
+        <span
+          className="inline-block"
+          style={{
+            clipPath: `inset(0 ${
+              fullText.length === 0
+                ? 0
+                : (1 - visibleCount / fullText.length) * 100
+            }% 0 0)`,
+          }}
+        >
+          {fullText}
+        </span>
+        <span
+          aria-hidden="true"
+          translate="no"
+          className="pointer-events-none absolute left-0 top-0 whitespace-pre"
+        >
+          <span className="invisible">{fullText.slice(0, visibleCount)}</span>
+          {isTyping && <Cursor />}
+          <span className="invisible">{fullText.slice(visibleCount)}</span>
+        </span>
       </span>
     </div>
   );
