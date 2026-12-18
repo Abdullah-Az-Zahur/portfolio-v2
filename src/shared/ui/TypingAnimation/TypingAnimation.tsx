@@ -84,12 +84,12 @@ export default function TypingAnimation({
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: shouldReduceMotion ? 0 : 0.3 }}
-        className={`col-start-1 row-start-1 inline-grid min-w-0 max-w-full truncate whitespace-nowrap text-xl font-raleway text-primary md:text-3xl ${currentRole?.className ?? ""}`}
+        className={`col-start-1 row-start-1 inline-grid w-fit min-w-0 max-w-full justify-self-start truncate whitespace-nowrap font-raleway text-xl text-primary md:text-3xl ${currentRole?.className ?? ""}`}
       >
         {texts.map((role, index) => (
           <span
             key={`${index}-${role.text}`}
-            className={`col-start-1 row-start-1 inline-block min-w-0 max-w-full truncate whitespace-nowrap ${role.className ?? ""}`}
+            className={`col-start-1 row-start-1 inline-block w-fit min-w-0 max-w-full justify-self-start truncate whitespace-nowrap ${role.className ?? ""}`}
             style={{
               clipPath: `inset(0 ${
                 index === textIndex ? (1 - visibleRatio) * 100 : 100
@@ -105,13 +105,13 @@ export default function TypingAnimation({
         <span
           aria-hidden="true"
           translate="no"
-          className="pointer-events-none absolute left-0 top-0 inline-grid whitespace-pre"
+          className={`pointer-events-none absolute left-0 top-0 whitespace-pre font-raleway text-xl md:text-3xl ${currentRole?.className ?? ""}`}
         >
-          <span className="invisible col-start-1 row-start-1">
+          <span className="invisible">
             {currentText.slice(0, visibleCharacters)}
           </span>
           <motion.span
-            className="col-start-1 row-start-1 ml-0.5 inline-block text-primary"
+            className="ml-0.5 inline-block text-primary"
             animate={{ opacity: [1, 0, 1] }}
             transition={{ duration: 0.8, repeat: Infinity, ease: "linear" }}
           >
