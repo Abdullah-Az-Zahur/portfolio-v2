@@ -4,7 +4,7 @@ export default function ContactLoading() {
       role="status"
       aria-busy="true"
       aria-label="Loading contact form"
-      className="mx-auto max-w-2xl animate-pulse space-y-5 p-6"
+      className="mx-auto max-w-2xl animate-pulse space-y-5 p-6 motion-reduce:animate-none"
     >
       <div
         className="h-6 w-1/3 rounded bg-[#ffffff1a] light:bg-[#00000010]"

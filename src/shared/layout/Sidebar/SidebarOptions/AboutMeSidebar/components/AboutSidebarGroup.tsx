@@ -59,13 +59,15 @@ export default function AboutSidebarGroup({
   onSelectItem,
 }: AboutSidebarGroupProps) {
   const isExpanded = expandedDropdowns.has(groupKey);
+  const itemsId = `about-sidebar-items-${groupKey}`;
 
   return (
     <motion.li className="list-none" variants={groupRowVariants}>
       <motion.button
         type="button"
         aria-expanded={isExpanded}
-        className={`about-sidebar-group-row flex w-full cursor-pointer items-center gap-2 pl-3 text-left text-gray-500 ${
+        aria-controls={isExpanded ? itemsId : undefined}
+        className={`about-sidebar-group-row flex w-full cursor-pointer items-center gap-2 pl-3 text-left text-gray-500 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-cyan-300 ${
           group.hoverClass ?? ""
         }`}
         onClick={() => onToggleDropdown(groupKey)}
@@ -91,6 +93,7 @@ export default function AboutSidebarGroup({
       <AnimatePresence initial={false}>
         {isExpanded ? (
           <motion.ul
+            id={itemsId}
             className="mt-1 space-y-1 overflow-hidden"
             initial="closed"
             animate="open"

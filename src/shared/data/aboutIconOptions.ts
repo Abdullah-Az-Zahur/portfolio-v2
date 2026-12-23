@@ -42,6 +42,7 @@ export const aboutColorOptions = [
     value: "blue",
     label: "Blue",
     className: "text-blue-500",
+    hoverClassName: "hover:text-blue-500",
     borderClassName: "border-blue-500",
     backgroundClassName: "bg-blue-500",
   },
@@ -49,6 +50,7 @@ export const aboutColorOptions = [
     value: "green",
     label: "Green",
     className: "text-green-500",
+    hoverClassName: "hover:text-green-500",
     borderClassName: "border-green-500",
     backgroundClassName: "bg-green-500",
   },
@@ -56,6 +58,7 @@ export const aboutColorOptions = [
     value: "purple",
     label: "Purple",
     className: "text-purple-500",
+    hoverClassName: "hover:text-purple-500",
     borderClassName: "border-purple-500",
     backgroundClassName: "bg-purple-500",
   },
@@ -63,6 +66,7 @@ export const aboutColorOptions = [
     value: "cyan",
     label: "Cyan",
     className: "text-cyan-500",
+    hoverClassName: "hover:text-cyan-500",
     borderClassName: "border-cyan-500",
     backgroundClassName: "bg-cyan-500",
   },
@@ -70,6 +74,7 @@ export const aboutColorOptions = [
     value: "orange",
     label: "Orange",
     className: "text-orange-500",
+    hoverClassName: "hover:text-orange-500",
     borderClassName: "border-orange-500",
     backgroundClassName: "bg-orange-500",
   },
@@ -77,6 +82,7 @@ export const aboutColorOptions = [
     value: "amber",
     label: "Amber",
     className: "text-amber-500",
+    hoverClassName: "hover:text-amber-500",
     borderClassName: "border-amber-500",
     backgroundClassName: "bg-amber-500",
   },
@@ -84,6 +90,7 @@ export const aboutColorOptions = [
     value: "rose",
     label: "Rose",
     className: "text-rose-500",
+    hoverClassName: "hover:text-rose-500",
     borderClassName: "border-rose-500",
     backgroundClassName: "bg-rose-500",
   },
@@ -91,6 +98,7 @@ export const aboutColorOptions = [
     value: "emerald",
     label: "Emerald",
     className: "text-emerald-500",
+    hoverClassName: "hover:text-emerald-500",
     borderClassName: "border-emerald-500",
     backgroundClassName: "bg-emerald-500",
   },
@@ -102,5 +110,12 @@ export function aboutColorClass(color: string) {
   return (
     aboutColorOptions.find((option) => option.value === color)?.className ??
     "text-blue-500"
+  );
+}
+
+export function aboutColorHoverClass(color: string) {
+  return (
+    aboutColorOptions.find((option) => option.value === color)
+      ?.hoverClassName ?? "hover:text-blue-500"
   );
 }

@@ -22,7 +22,7 @@ export default function ThemeToggle() {
         type="button"
         aria-label="Toggle theme"
         title="Toggle theme"
-        className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg border-0 bg-transparent transition-colors duration-180 ease-in-out hover:bg-white/8 data-[theme=light]:hover:bg-[rgba(14,116,144,0.08)]"
+        className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg border-0 bg-transparent transition-colors duration-180 ease-in-out hover:bg-white/8 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-cyan-300 data-[theme=light]:hover:bg-[rgba(14,116,144,0.08)]"
       >
         <span
           className="block h-4 w-4 text-[#67e8f9] transition-colors duration-180 ease-in-out data-[theme=light]:text-[#0e7490]"
@@ -40,7 +40,7 @@ export default function ThemeToggle() {
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
       title={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg border-0 bg-transparent transition-colors duration-180 ease-in-out hover:bg-white/8 data-[theme=light]:hover:bg-[rgba(14,116,144,0.08)]"
+      className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg border-0 bg-transparent transition-colors duration-180 ease-in-out hover:bg-white/8 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-cyan-300 data-[theme=light]:hover:bg-[rgba(14,116,144,0.08)]"
     >
       <AnimatePresence mode="wait" initial={false}>
         {isDark ? (

@@ -35,6 +35,7 @@ export default function DesktopAboutSidebar({
 }: DesktopAboutSidebarProps) {
   const mainDropdownKey = `main-${activeCategory.id}`;
   const isMainDropdownExpanded = expandedDropdowns.has(mainDropdownKey);
+  const mainDropdownId = `desktop-about-dropdown-${activeCategory.id}`;
 
   return (
     <div className="hidden items-stretch gap-0 text-[#94a3b8] light:text-[#52657d] md:flex md:h-full">
@@ -52,19 +53,23 @@ export default function DesktopAboutSidebar({
             <motion.button
               key={category.id}
               type="button"
+              aria-pressed={isActive}
               onClick={() => onSwitchCategory(category.id)}
               className={`rounded-md p-2 transition-colors ${
                 isActive
                   ? "bg-[#1f2937] light:bg-[#dce7f0] light:shadow-[0_0_0_1px_#5b8fc4]"
                   : "hover:bg-[#1a2234] light:hover:bg-[#e3ebf3]"
-              }`}
+              } focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-cyan-300`}
               title={category.label}
               aria-label={category.label}
               variants={categoryRowVariants}
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.94 }}
             >
-              <CategoryIcon className={`text-lg ${category.iconClass}`} />
+              <CategoryIcon
+                aria-hidden="true"
+                className={`text-lg ${category.iconClass}`}
+              />
             </motion.button>
           );
         })}
@@ -74,6 +79,7 @@ export default function DesktopAboutSidebar({
         <motion.button
           type="button"
           aria-expanded={isMainDropdownExpanded}
+          aria-controls={isMainDropdownExpanded ? mainDropdownId : undefined}
           className={`flex w-full cursor-pointer items-center gap-2 py-2 pl-3 pr-3 text-left text-white hover:text-[#3b82f6] light:text-[#172337] light:hover:text-[#2563a8] ${
             isMainDropdownExpanded
               ? "border-b border-(--app-border-color) light:border-[#7a8fa5]"
@@ -108,6 +114,7 @@ export default function DesktopAboutSidebar({
               {isMainDropdownExpanded ? (
                 <motion.div
                   key={`desktop-${activeCategory.id}-dropdown`}
+                  id={mainDropdownId}
                   initial="closed"
                   animate="open"
                   exit="closed"
