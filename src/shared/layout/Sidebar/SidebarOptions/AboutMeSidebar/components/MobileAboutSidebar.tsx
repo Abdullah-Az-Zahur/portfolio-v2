@@ -57,7 +57,7 @@ export default function MobileAboutSidebar({
                 isActive
                   ? "bg-[#1f2937] light:bg-[#dce7f0]"
                   : "hover:bg-[#1a2234] light:hover:bg-[#e3ebf3]"
-              }`}
+              } focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-cyan-300`}
               whileTap={{ scale: 0.98 }}
             >
               <span className="flex items-center gap-2 text-white light:text-[#172337]">

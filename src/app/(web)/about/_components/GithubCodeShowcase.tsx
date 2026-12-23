@@ -23,7 +23,7 @@ export default function GithubCodeShowcase() {
           {[0, 1].map((item) => (
             <div
               key={item}
-              className="animate-pulse rounded-xl border border-(--app-border-color) p-4 light:border-[#cbd6e3]"
+              className="animate-pulse rounded-xl border border-(--app-border-color) p-4 light:border-[#cbd6e3] motion-reduce:animate-none"
             >
               <div className="mb-4 h-3 w-1/3 rounded bg-white/10 light:bg-slate-200" />
               <div className="h-28 rounded-lg bg-white/5 light:bg-slate-100" />

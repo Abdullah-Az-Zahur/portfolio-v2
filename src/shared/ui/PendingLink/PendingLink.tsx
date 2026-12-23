@@ -18,7 +18,7 @@ function LinkPendingIndicator() {
   const { pending } = useLinkStatus();
   if (!pending) return null;
   return (
-    <span className="ml-2 inline-block h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
+    <span className="ml-2 inline-block h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" />
   );
 }
 

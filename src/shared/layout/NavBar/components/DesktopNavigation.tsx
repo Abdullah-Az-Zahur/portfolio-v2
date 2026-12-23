@@ -12,7 +12,7 @@ type DesktopNavigationProps = {
 
 function getDesktopLinkClass(pathname: string, href: string) {
   const isActive = pathname === href;
-  return `relative flex items-center h-full p-4 transition-colors duration-180 text-[#607b96] light:text-[#475569] ${
+  return `relative flex items-center h-full p-4 transition-colors duration-180 text-[#607b96] light:text-[#475569] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-cyan-300 focus-visible:outline-offset-[-2px] ${
     isActive
       ? "text-white font-semibold bg-white/5 light:text-[#0f172a] light:bg-[#0f172a]/10"
       : "hover:text-[#cbd5e1] hover:bg-[#011627]/10 light:hover:text-[#172337] light:hover:bg-[#172337]/5 hover:border-b-4 hover:border-orange-400 light:hover:border-orange-500"

@@ -26,7 +26,7 @@ export default function AboutSidebarItem({
       <motion.button
         type="button"
         aria-current={isActive ? "page" : undefined}
-        className={`about-sidebar-item flex cursor-pointer items-center gap-2 pl-6 text-sm ${
+        className={`about-sidebar-item flex cursor-pointer items-center gap-2 pl-6 text-sm focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-cyan-300 ${
           isActive ? item.activeClass : `text-gray-500 ${item.hoverClass ?? ""}`
         }`}
         onClick={() => onSelect(item.id, item.title)}

@@ -20,12 +20,17 @@ export default function NavItemLink({
   onClick,
 }: NavItemLinkProps) {
   return (
-    <Link href={href} className={className} onClick={onClick}>
+    <Link
+      href={href}
+      className={className}
+      aria-current={isActive ? "page" : undefined}
+      onClick={onClick}
+    >
       <span>{label}</span>
       {showSpinner ? (
         <span
           aria-hidden="true"
-          className="ml-2 inline-block h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-[rgba(103,232,249,0.25)] border-t-[#67e8f9] light:border-[rgba(14,116,144,0.25)] light:border-t-[#0e7490]"
+          className="ml-2 inline-block h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-[rgba(103,232,249,0.25)] border-t-[#67e8f9] light:border-[rgba(14,116,144,0.25)] light:border-t-[#0e7490] motion-reduce:animate-none"
         />
       ) : null}
       {isActive ? (

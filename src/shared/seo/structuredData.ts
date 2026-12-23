@@ -1,4 +1,4 @@
-import { siteLinks, socialLinks } from "@/shared/data/siteLinks";
+import { socialLinks } from "@/shared/data/siteLinks";
 import { profile } from "@/shared/data/profile";
 
 export function getStructuredData() {
@@ -45,11 +45,6 @@ export function getStructuredData() {
     url: profile.website,
     author: {
       "@id": `${profile.website}/#person`,
-    },
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${profile.website}${siteLinks.projects}?search={search_term_string}`,
-      "query-input": "required name=search_term_string",
     },
   };
 

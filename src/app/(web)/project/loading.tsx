@@ -10,7 +10,7 @@ export default function ProjectLoading() {
         <div
           key={i}
           aria-hidden="true"
-          className="animate-pulse space-y-3 rounded-lg border border-(--app-border-color) p-4 light:border-[#cbd6e3]"
+          className="animate-pulse space-y-3 rounded-lg border border-(--app-border-color) p-4 light:border-[#cbd6e3] motion-reduce:animate-none"
         >
           <div className="h-40 w-full rounded bg-[#ffffff1a] light:bg-[#00000010]" />
           <div className="h-4 w-3/4 rounded bg-[#ffffff1a] light:bg-[#00000010]" />

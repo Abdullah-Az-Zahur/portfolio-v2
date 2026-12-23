@@ -37,7 +37,7 @@ export default function MobileNavigation({
           onClick={onToggle}
           aria-label={isOpen ? "Close menu" : "Open menu"}
           aria-expanded={isOpen}
-          aria-controls="mobile-menu-navigation"
+          aria-controls={isOpen ? "mobile-menu-navigation" : undefined}
         >
           <AnimatePresence mode="wait" initial={false}>
             {isOpen ? (
@@ -91,7 +91,7 @@ export default function MobileNavigation({
                   >
                     <Link
                       href={item.href}
-                      className={`block w-full text-start text-[#e5e9f0] transition-colors duration-180 hover:bg-white/5 light:text-[#172337] light:hover:bg-[#0f172a]/5 ${
+                      className={`block w-full text-start text-[#e5e9f0] transition-colors duration-180 hover:bg-white/5 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-cyan-300 light:text-[#172337] light:hover:bg-[#0f172a]/5 ${
                         isActive
                           ? "bg-white/10 font-semibold text-white light:bg-[#0f172a]/10 light:text-[#0f172a]"
                           : ""

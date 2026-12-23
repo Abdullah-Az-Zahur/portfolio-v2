@@ -46,11 +46,14 @@ export default function SnakeBoard({
 }: SnakeBoardProps) {
   const head = snake[0];
   const buttonLabel = actionLabel(status);
+  const snakeCells = new Set(snake.map(({ x, y }) => `${x}:${y}`));
+  const foodCell = food ? `${food.x}:${food.y}` : null;
 
   return (
     <div
       role="region"
-      aria-label="Snake game board"
+      aria-label="Snake game board. Focus to control with arrow keys."
+      tabIndex={0}
       className="relative mx-auto aspect-[0.62] w-full max-w-[clamp(3.5rem,calc(60dvh-14.5rem),12rem)] overflow-hidden rounded-lg border border-black/25 bg-[#071b2b] p-2 shadow-inner shadow-black/30 md:max-w-44 light:border-slate-400 light:bg-[#f8fafc] light:shadow-slate-400/30"
     >
       <div
@@ -62,11 +65,10 @@ export default function SnakeBoard({
             x: index % GRID_COLUMNS,
             y: Math.floor(index / GRID_COLUMNS),
           };
-          const snakeIndex = snake.findIndex((segment) =>
-            sameCell(segment, position),
-          );
-          const isFood =
-            food !== null && sameCell(food, position) && foodRemaining > 0;
+          const positionKey = `${position.x}:${position.y}`;
+          const isHead = head?.x === position.x && head?.y === position.y;
+          const isSnake = snakeCells.has(positionKey);
+          const isFood = positionKey === foodCell && foodRemaining > 0;
 
           return (
             <span
@@ -74,9 +76,9 @@ export default function SnakeBoard({
               className={
                 isFood
                   ? "rounded-full bg-emerald-300 shadow-[0_0_9px_rgba(110,231,183,0.85)]"
-                  : snakeIndex === 0
+                  : isHead
                     ? "rounded-xs bg-emerald-300 shadow-[0_0_7px_rgba(110,231,183,0.75)]"
-                    : snakeIndex > 0
+                    : isSnake
                       ? "rounded-xs bg-emerald-400/90"
                       : ""
               }
@@ -103,7 +105,7 @@ export default function SnakeBoard({
             <button
               type="button"
               onClick={onStart}
-              className="my-2 rounded px-3 py-1 font-mono text-xs text-slate-200 underline decoration-slate-500 underline-offset-4 transition hover:text-emerald-200 light:text-slate-700 light:decoration-slate-400 light:hover:text-teal-700"
+              className="my-2 rounded px-3 py-1 font-mono text-xs text-slate-200 underline decoration-slate-500 underline-offset-4 transition hover:text-emerald-200 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-emerald-300 light:text-slate-700 light:decoration-slate-400 light:hover:text-teal-700"
             >
               {buttonLabel}
             </button>
@@ -112,8 +114,4 @@ export default function SnakeBoard({
       )}
     </div>
   );
-}
-
-function sameCell(first: Position, second: Position) {
-  return first.x === second.x && first.y === second.y;
 }

@@ -16,7 +16,7 @@ export default function Footer() {
   }`;
 
   const socialIconClassName =
-    "flex h-full items-center justify-center border-l border-(--app-border-color,#4a627a) light:border-[#7a8fa5] px-4 sm:px-3 transition-colors duration-180 hover:text-white hover:bg-white/5 light:hover:text-[#0f172a] light:hover:bg-[#0f172a]/5";
+    "flex h-full items-center justify-center border-l border-(--app-border-color,#4a627a) light:border-[#7a8fa5] px-4 sm:px-3 transition-colors duration-180 hover:text-white hover:bg-white/5 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-cyan-300 focus-visible:outline-offset-[-2px] light:hover:text-[#0f172a] light:hover:bg-[#0f172a]/5";
 
   return (
     <footer className={footerClassName}>
@@ -68,7 +68,7 @@ export default function Footer() {
             rel="noopener noreferrer"
             href={settings.github}
             aria-label="GitHub"
-            className="flex h-full items-center border-l border-(--app-border-color,#4a627a) light:border-[#7a8fa5] transition-colors duration-180 hover:text-white hover:bg-white/5 light:hover:text-[#0f172a] light:hover:bg-[#0f172a]/5"
+            className="flex h-full items-center border-l border-(--app-border-color,#4a627a) light:border-[#7a8fa5] transition-colors duration-180 hover:text-white hover:bg-white/5 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-cyan-300 focus-visible:outline-offset-[-2px] light:hover:text-[#0f172a] light:hover:bg-[#0f172a]/5"
           >
             <span className="px-3 text-sm">@Abdullah-Az-Zahur</span>
             <span className="flex h-full items-center px-3">

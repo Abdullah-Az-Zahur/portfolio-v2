@@ -3,53 +3,12 @@
 import { useEffect, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { addTab } from "@/store/features/tabs/tabsSlice";
-import { aboutIconOptions } from "@/shared/data/aboutIconOptions";
-import { SidebarCategory, SidebarItem } from "../types";
+import type { SidebarCategory } from "../types";
 import { aboutSidebarCategories } from "../data/aboutSidebarCategories";
-
-type PublicAboutEntry = {
-  category: string;
-  group: string;
-  key: string;
-  label: string;
-  iconKey: string;
-  color: string;
-  order?: number;
-};
-
-function isAboutIconKey(value: string): value is keyof typeof aboutIconOptions {
-  return Object.prototype.hasOwnProperty.call(aboutIconOptions, value);
-}
-
-function mapPublicEntries(entries: PublicAboutEntry[]): SidebarCategory[] {
-  return aboutSidebarCategories.map((category) => ({
-    ...category,
-    groups: category.groups.map((group) => ({
-      ...group,
-      items: entries
-        .filter(
-          (entry) => entry.category === category.id && entry.group === group.id,
-        )
-        .sort((left, right) => (left.order ?? 0) - (right.order ?? 0))
-        .map((entry): SidebarItem => {
-          const iconOption = isAboutIconKey(entry.iconKey)
-            ? aboutIconOptions[entry.iconKey]
-            : aboutIconOptions.user;
-          const colorClass = `text-${entry.color}-500`;
-
-          return {
-            id: entry.key,
-            title: entry.label,
-            label: entry.label,
-            icon: iconOption.icon,
-            activeClass: `${colorClass} font-medium`,
-            hoverClass: `hover:${colorClass}`,
-            iconClass: colorClass,
-          };
-        }),
-    })),
-  }));
-}
+import {
+  isPublicAboutEntry,
+  mapPublicAboutEntries,
+} from "../utils/aboutSidebarData";
 
 export function useAboutSidebar() {
   const dispatch = useAppDispatch();
@@ -66,28 +25,42 @@ export function useAboutSidebar() {
   );
 
   useEffect(() => {
+    const controller = new AbortController();
+
     async function loadDynamicCategories() {
       try {
-        const response = await fetch("/api/about");
+        const response = await fetch("/api/about", {
+          signal: controller.signal,
+        });
         const data: unknown = await response.json();
 
+        if (!response.ok) {
+          throw new Error("Unable to load About sidebar content.");
+        }
+
         if (
-          !response.ok ||
           !data ||
           typeof data !== "object" ||
           !("entries" in data) ||
-          !Array.isArray(data.entries)
+          !Array.isArray(data.entries) ||
+          !data.entries.every(isPublicAboutEntry)
         ) {
-          return;
+          throw new Error("The About sidebar response has an invalid format.");
         }
 
-        setCategories(mapPublicEntries(data.entries as PublicAboutEntry[]));
-      } catch {
-        // Keep the built-in categories if dynamic content is unavailable.
+        setCategories(mapPublicAboutEntries(data.entries));
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error(
+            "Unable to load dynamic About sidebar content; using defaults.",
+            error,
+          );
+        }
       }
     }
 
     void loadDynamicCategories();
+    return () => controller.abort();
   }, []);
 
   const activeCategory =

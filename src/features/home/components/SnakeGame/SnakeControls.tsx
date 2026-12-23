@@ -22,6 +22,7 @@ const controlButtons = [
 export default function SnakeControls({ onDirection }: SnakeControlsProps) {
   return (
     <div
+      role="group"
       aria-label="On-screen snake controls"
       className="mt-2 grid w-fit grid-cols-3 grid-rows-3 gap-2 self-center md:mt-3 md:grid-rows-2 md:gap-1 [@media(max-height:780px)]:mt-4 [@media(max-height:640px)]:gap-1"
     >

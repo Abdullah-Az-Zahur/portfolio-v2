@@ -32,13 +32,7 @@ export function useSnakeGame() {
         return;
       }
 
-      const activeElement = document.activeElement;
-      if (
-        activeElement !== document.body &&
-        !gameRef.current?.contains(activeElement)
-      ) {
-        return;
-      }
+      if (!gameRef.current?.contains(document.activeElement)) return;
 
       event.preventDefault();
       dispatch({ type: "direction", direction });
